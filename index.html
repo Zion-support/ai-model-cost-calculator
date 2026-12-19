@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Model Cost Calculator — Zion Tech Group</title>
-<meta name="description" content="Compare AI model pricing across OpenAI, Claude, Gemini, Llama, Mistral. Token costs, API pricing, and total cost of ownership calculator.">
+<meta name="description" content="Compare example input and output token costs across five AI models.">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0a0a0a; color: #e0e0e0; padding: 2rem; max-width: 900px; margin: 0 auto; }
@@ -31,29 +31,40 @@ tr:hover { background: #1a1a1a; }
 a { color: #00d4ff; text-decoration: none; }
 .nav { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
 .nav a { padding: 0.5rem 1rem; background: #141414; border-radius: 8px; font-size: 0.9rem; }
-.footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #222; color: #666; font-size: 0.85rem; }
+.footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #222; color: #aaa; font-size: 0.85rem; }
+.languages { margin-bottom: 1.25rem; gap: .5rem; }
+.languages a[aria-current="page"] { outline: 1px solid #00d4ff; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #ffd400; outline-offset: 3px; }
+.table-scroll { overflow-x: auto; }
+@media (max-width: 480px) { body { padding: 1rem; } .card, .result { padding: 1rem; } }
 </style>
 </head>
 <body>
-<div class="nav">
-  <a href="https://ziontechgroup.com">🏠 Zion Tech Group</a>
-  <a href="https://ziontechgroup.com/apps/">📱 Apps</a>
-  <a href="https://ziontechgroup.com/services/">🛠️ Services</a>
-  <a href="https://ziontechgroup.com/en/plans/">💰 Plans</a>
-</div>
-
-<h1>🤖 AI Model Cost Calculator</h1>
-<p class="subtitle">Compare pricing across OpenAI, Claude, Gemini, Llama, and Mistral models</p>
-
+<nav class="nav" aria-label="Zion Tech Group">
+  <a href="https://ziontechgroup.com" data-home data-copy="home">Zion Tech Group</a>
+  <a href="https://ziontechgroup.com/zion-app-network/directory-en.html" data-directory data-copy="apps">App catalog</a>
+  <a href="https://ziontechgroup.com/services/" data-copy="services">Services</a>
+  <a href="https://ziontechgroup.com/en/plans/" data-copy="plans">Plans</a>
+</nav>
+<nav class="nav languages" id="language-options" aria-label="Languages">
+  <a href="?" lang="en" hreflang="en" data-language="en" aria-current="page">English</a>
+  <a href="?lang=pt-br" lang="pt-BR" hreflang="pt-BR" data-language="pt-br">Português (Brasil)</a>
+  <a href="?lang=es" lang="es" hreflang="es" data-language="es">Español</a>
+  <a href="?lang=fr" lang="fr" hreflang="fr" data-language="fr">Français</a>
+  <a href="?lang=de" lang="de" hreflang="de" data-language="de">Deutsch</a>
+</nav>
+<main id="main">
+<h1 data-copy="title">AI Model Cost Calculator</h1>
+<p class="subtitle" data-copy="intro">Compare example input and output token costs across five AI models.</p>
 <div class="card">
-  <h2>Your Usage</h2>
+  <h2 data-copy="usage">Your usage</h2>
   <div class="grid">
     <div class="input-group">
-      <label>Monthly Tokens (millions)</label>
+      <label for="tokens" data-copy="tokens">Monthly tokens (millions)</label>
       <input type="number" id="tokens" value="1" min="0.01" step="0.01">
     </div>
     <div class="input-group">
-      <label>Model Type</label>
+      <label for="modelType" data-copy="models">Model</label>
       <select id="modelType">
         <option value="gpt">GPT-4 / GPT-4o</option>
         <option value="claude">Claude 3.5 / 4</option>
@@ -63,119 +74,427 @@ a { color: #00d4ff; text-decoration: none; }
       </select>
     </div>
     <div class="input-group">
-      <label>API Calls / Month</label>
+      <label for="apiCalls" data-copy="calls">API calls per month (reference only)</label>
       <input type="number" id="apiCalls" value="10000" min="1" step="1000">
     </div>
   </div>
-  <button onclick="calculate()">Calculate Cost</button>
-  <button onclick="compareAll()">Compare All Models</button>
+  <button id="calculate" type="button" data-copy="calculate">Calculate cost</button>
+  <button id="compareAll" type="button" data-copy="compare">Compare all models</button>
 </div>
-
-<div id="results" class="result" style="display:none;">
-  <h3>💰 Cost Comparison</h3>
-  <div id="costTable"></div>
-  <h3>📊 Annual Projection</h3>
+<section id="results" class="result" aria-live="polite" hidden>
+  <h3 data-copy="cost">Cost comparison</h3>
+  <div id="costTable" class="table-scroll"></div>
+  <h3 data-copy="annual">Annual projection</h3>
   <div id="annualProjection"></div>
-  <h3>💡 Recommendation</h3>
+  <h3 data-copy="recommended">What to check next</h3>
   <div id="recommendation"></div>
-</div>
-
+</section>
 <div class="card">
-  <h2>Model Pricing Reference (per 1M tokens)</h2>
-  <table>
-    <tr><th>Model</th><th>Input</th><th>Output</th><th>Context</th></tr>
-    <tr><td>GPT-4o</td><td>$5.00</td><td>$15.00</td><td>128K</td></tr>
-    <tr><td>GPT-4 Turbo</td><td>$10.00</td><td>$30.00</td><td>128K</td></tr>
-    <tr><td>Claude 3.5 Sonnet</td><td>$3.00</td><td>$15.00</td><td>200K</td></tr>
-    <tr><td>Claude 3 Opus</td><td>$15.00</td><td>$75.00</td><td>200K</td></tr>
-    <tr><td>Gemini 2.5 Pro</td><td>$1.25</td><td>$10.00</td><td>1M</td></tr>
-    <tr><td>Llama 3.3 70B</td><td>$0.70</td><td>$2.50</td><td>128K</td></tr>
-    <tr><td>Mistral Large 2</td><td>$2.00</td><td>$6.00</td><td>128K</td></tr>
-  </table>
+  <h2 data-copy="reference">Example rates per million tokens (USD)</h2>
+  <p data-copy="sample">The reference rates are fixed examples in US dollars. They are not current provider prices or a quote.</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th scope="col" data-copy="model">Model</th><th scope="col" data-copy="input">Input</th><th scope="col" data-copy="output">Output</th><th scope="col" data-copy="context">Context</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">GPT-4o</th><td data-usd="5">$5.00</td><td data-usd="15">$15.00</td><td>128K</td></tr>
+        <tr><th scope="row">GPT-4 Turbo</th><td data-usd="10">$10.00</td><td data-usd="30">$30.00</td><td>128K</td></tr>
+        <tr><th scope="row">Claude 3.5 Sonnet</th><td data-usd="3">$3.00</td><td data-usd="15">$15.00</td><td>200K</td></tr>
+        <tr><th scope="row">Claude 3 Opus</th><td data-usd="15">$15.00</td><td data-usd="75">$75.00</td><td>200K</td></tr>
+        <tr><th scope="row">Gemini 2.5 Pro</th><td data-usd="1.25">$1.25</td><td data-usd="10">$10.00</td><td>1M</td></tr>
+        <tr><th scope="row">Llama 3.3 70B</th><td data-usd="0.7">$0.70</td><td data-usd="2.5">$2.50</td><td>128K</td></tr>
+        <tr><th scope="row">Mistral Large 2</th><td data-usd="2">$2.00</td><td data-usd="6">$6.00</td><td>128K</td></tr>
+      </tbody>
+    </table>
+  </div>
 </div>
-
-
-<div class="card" style="margin-top:1rem;">
-  <h2>📊 Why Compare AI Models?</h2>
-  <p>AI model costs vary by 10x+. Choosing the right model can save thousands monthly.</p>
+<div class="card">
+  <h2 data-copy="why">How to use these estimates</h2>
   <ul style="margin:1rem 0; padding-left:1.5rem;">
-    <li>GPT-4o: Best for complex reasoning, highest cost</li>
-    <li>Claude 3.5: Best for code and analysis, mid-range</li>
-    <li>Gemini 2.5: Best for large context, lowest input cost</li>
-    <li>Llama 3.3: Best for cost-sensitive deployments</li>
+    <li data-copy="guide">Use the same workload and evaluation criteria for each model.</li>
+    <li data-copy="verify">Check current provider rates, usage limits and additional fees before choosing.</li>
   </ul>
-  <p><strong>Pro tip:</strong> Mix models by task type for 40-60% savings.</p>
 </div>
-<div class="footer">
-  <p>Zion Tech Group · <a href="https://ziontechgroup.com/en/plans/">Plans from $99</a> · <a href="https://ziontechgroup.com/discovery/">Free Discovery</a></p>
-  <p>⭐ 99.97% SLA · 🔒 SOC 2 Compliant · ☎ +1 302 464 0950</p>
-</div>
-
+</main>
+<footer class="footer">
+  <p>Zion Tech Group · <a href="https://ziontechgroup.com/en/plans/" data-copy="plans">Plans</a> · <a href="https://ziontechgroup.com/en/discovery/" data-discovery data-copy="discovery">Free online Discovery</a></p>
+  <nav class="nav" aria-label="Zion Tech Group">
+    <a href="https://ziontechgroup.com/zion-app-network/directory-en.html" data-directory data-copy="apps">App catalog</a>
+    <a href="https://ziontechgroup.com/apps/cybersecurity-risk-assessment/" data-copy="security">Security</a>
+    <a href="https://ziontechgroup.com/apps/cloud-migration-calculator/" data-copy="cloud">Cloud</a>
+    <a href="https://ziontechgroup.com/apps/it-staffing-calculator/" data-copy="staffing">Staffing</a>
+    <a href="https://ziontechgroup.com/apps/ai-readiness-score/" data-copy="readiness">AI readiness</a>
+  </nav>
+</footer>
 <script>
+'use strict';
+const copy = {
+  "en": {
+    "format": "en-US",
+    "lang": "en",
+    "directory": "en",
+    "discovery": "Free online Discovery",
+    "title": "AI Model Cost Calculator",
+    "intro": "Compare example input and output token costs across five AI models.",
+    "language": "Languages",
+    "apps": "App catalog",
+    "home": "Zion Tech Group",
+    "services": "Services",
+    "plans": "Plans",
+    "usage": "Your usage",
+    "tokens": "Monthly tokens (millions)",
+    "models": "Model",
+    "calls": "API calls per month (reference only)",
+    "calculate": "Calculate cost",
+    "compare": "Compare all models",
+    "cost": "Cost comparison",
+    "annual": "Annual projection",
+    "recommended": "What to check next",
+    "reference": "Example rates per million tokens (USD)",
+    "model": "Model",
+    "input": "Input",
+    "output": "Output",
+    "context": "Context",
+    "inputCost": "Input cost",
+    "outputCost": "Output cost",
+    "monthly": "Monthly",
+    "yearly": "Annual",
+    "perMillion": "Per million",
+    "annualLine": "Annual cost for {model}: {amount}",
+    "assumptions": "Estimate for {tokens} million tokens per month, applied to both input and output. {calls} API calls are shown for context only and do not affect the estimate.",
+    "lowest": "Lowest estimated token cost in this comparison: {model} ({amount} per million).",
+    "quality": "Test {model} on the same tasks before comparing quality or performance.",
+    "comparison": "Compare the monthly and annual estimates for all models in the table above.",
+    "why": "How to use these estimates",
+    "sample": "The reference rates are fixed examples in US dollars. They are not current provider prices or a quote.",
+    "guide": "Use the same workload and evaluation criteria for each model.",
+    "verify": "Check current provider rates, usage limits and additional fees before choosing.",
+    "security": "Security",
+    "cloud": "Cloud",
+    "staffing": "Staffing",
+    "readiness": "AI readiness",
+    "discoveryPath": "/en/discovery/"
+  },
+  "pt-br": {
+    "format": "pt-BR",
+    "lang": "pt-BR",
+    "directory": "pt",
+    "discovery": "Discovery gratuito online",
+    "title": "Calculadora de custos de modelos de IA",
+    "intro": "Compare exemplos de custo de tokens de entrada e saída em cinco modelos de IA.",
+    "language": "Idiomas",
+    "apps": "Catálogo de apps",
+    "home": "Zion Tech Group",
+    "services": "Serviços",
+    "plans": "Planos",
+    "usage": "Seu consumo",
+    "tokens": "Tokens por mês (milhões)",
+    "models": "Modelo",
+    "calls": "Chamadas de API por mês (só para referência)",
+    "calculate": "Calcular custo",
+    "compare": "Comparar todos os modelos",
+    "cost": "Comparação de custos",
+    "annual": "Projeção anual",
+    "recommended": "O que verificar a seguir",
+    "reference": "Tarifas ilustrativas por milhão de tokens (USD)",
+    "model": "Modelo",
+    "input": "Entrada",
+    "output": "Saída",
+    "context": "Contexto",
+    "inputCost": "Custo de entrada",
+    "outputCost": "Custo de saída",
+    "monthly": "Mensal",
+    "yearly": "Anual",
+    "perMillion": "Por milhão",
+    "annualLine": "Custo anual de {model}: {amount}",
+    "assumptions": "Tokens por mês (em milhões): {tokens}, tanto na entrada quanto na saída. Chamadas de API informadas: {calls}. Esse número não altera a estimativa.",
+    "lowest": "Menor custo estimado de tokens nesta comparação: {model} ({amount} por milhão).",
+    "quality": "Teste {model} com as mesmas tarefas antes de comparar qualidade ou desempenho.",
+    "comparison": "Compare as estimativas mensais e anuais dos modelos na tabela acima.",
+    "why": "Como usar estas estimativas",
+    "sample": "As tarifas de referência são exemplos fixos em dólares americanos, não preços atuais dos fornecedores nem uma cotação.",
+    "guide": "Use a mesma carga de trabalho e os mesmos critérios de avaliação para cada modelo.",
+    "verify": "Confira as tarifas atuais, os limites de uso e as cobranças adicionais do fornecedor antes de escolher.",
+    "security": "Segurança",
+    "cloud": "Nuvem",
+    "staffing": "Equipe de TI",
+    "readiness": "Prontidão para IA",
+    "discoveryPath": "/discovery/"
+  },
+  "es": {
+    "format": "es-ES",
+    "lang": "es",
+    "directory": "es",
+    "discovery": "Discovery gratuito en línea",
+    "title": "Calculadora de costes de modelos de IA",
+    "intro": "Compare ejemplos de costes de tokens de entrada y salida en cinco modelos de IA.",
+    "language": "Idiomas",
+    "apps": "Catálogo de aplicaciones",
+    "home": "Zion Tech Group",
+    "services": "Servicios",
+    "plans": "Planes",
+    "usage": "Su consumo",
+    "tokens": "Tokens al mes (millones)",
+    "models": "Modelo",
+    "calls": "Llamadas a la API al mes (solo de referencia)",
+    "calculate": "Calcular coste",
+    "compare": "Comparar todos los modelos",
+    "cost": "Comparación de costes",
+    "annual": "Proyección anual",
+    "recommended": "Qué comprobar a continuación",
+    "reference": "Tarifas ilustrativas por millón de tokens (USD)",
+    "model": "Modelo",
+    "input": "Entrada",
+    "output": "Salida",
+    "context": "Contexto",
+    "inputCost": "Coste de entrada",
+    "outputCost": "Coste de salida",
+    "monthly": "Mensual",
+    "yearly": "Anual",
+    "perMillion": "Por millón",
+    "annualLine": "Coste anual de {model}: {amount}",
+    "assumptions": "Tokens al mes (en millones): {tokens}, tanto de entrada como de salida. Llamadas a la API indicadas: {calls}. Esta cifra no afecta a la estimación.",
+    "lowest": "Menor coste estimado de tokens en esta comparación: {model} ({amount} por millón).",
+    "quality": "Pruebe {model} con las mismas tareas antes de comparar la calidad o el rendimiento.",
+    "comparison": "Compare en la tabla anterior las estimaciones mensuales y anuales de todos los modelos.",
+    "why": "Cómo usar estas estimaciones",
+    "sample": "Las tarifas de referencia son ejemplos fijos en dólares estadounidenses, no precios vigentes de los proveedores ni un presupuesto.",
+    "guide": "Use la misma carga de trabajo y los mismos criterios de evaluación para cada modelo.",
+    "verify": "Compruebe las tarifas vigentes, los límites de uso y los cargos adicionales del proveedor antes de elegir.",
+    "security": "Seguridad",
+    "cloud": "Nube",
+    "staffing": "Personal de TI",
+    "readiness": "Preparación para la IA",
+    "discoveryPath": "/es/discovery/"
+  },
+  "fr": {
+    "format": "fr-FR",
+    "lang": "fr",
+    "directory": "fr",
+    "discovery": "Discovery gratuit en ligne",
+    "title": "Calculateur de coûts des modèles d’IA",
+    "intro": "Comparez des exemples de coûts des jetons d’entrée et de sortie pour cinq modèles d’IA.",
+    "language": "Langues",
+    "apps": "Catalogue d’apps",
+    "home": "Zion Tech Group",
+    "services": "Services",
+    "plans": "Forfaits",
+    "usage": "Votre utilisation",
+    "tokens": "Jetons par mois (millions)",
+    "models": "Modèle",
+    "calls": "Appels API par mois (à titre indicatif)",
+    "calculate": "Calculer le coût",
+    "compare": "Comparer tous les modèles",
+    "cost": "Comparaison des coûts",
+    "annual": "Projection annuelle",
+    "recommended": "Points à vérifier ensuite",
+    "reference": "Tarifs indicatifs par million de jetons (USD)",
+    "model": "Modèle",
+    "input": "Entrée",
+    "output": "Sortie",
+    "context": "Contexte",
+    "inputCost": "Coût d’entrée",
+    "outputCost": "Coût de sortie",
+    "monthly": "Mensuel",
+    "yearly": "Annuel",
+    "perMillion": "Par million",
+    "annualLine": "Coût annuel pour {model} : {amount}",
+    "assumptions": "Jetons par mois (en millions) : {tokens}, en entrée comme en sortie. Appels API indiqués : {calls}. Ce nombre ne modifie pas l’estimation.",
+    "lowest": "Coût estimé des jetons le plus bas de cette comparaison : {model} ({amount} par million).",
+    "quality": "Testez {model} sur les mêmes tâches avant de comparer la qualité ou les performances.",
+    "comparison": "Comparez les estimations mensuelles et annuelles de tous les modèles dans le tableau ci-dessus.",
+    "why": "Comment utiliser ces estimations",
+    "sample": "Les tarifs de référence sont des exemples fixes en dollars américains, et non les tarifs en vigueur des fournisseurs ni un devis.",
+    "guide": "Utilisez la même charge de travail et les mêmes critères d’évaluation pour chaque modèle.",
+    "verify": "Vérifiez les tarifs actuels, les limites d’utilisation et les frais supplémentaires du fournisseur avant de choisir.",
+    "security": "Sécurité",
+    "cloud": "Cloud",
+    "staffing": "Équipe informatique",
+    "readiness": "Préparation à l’IA",
+    "discoveryPath": "/fr/discovery/"
+  },
+  "de": {
+    "format": "de-DE",
+    "lang": "de",
+    "directory": "de",
+    "discovery": "Kostenloses Online-Discovery",
+    "title": "Kostenrechner für KI-Modelle",
+    "intro": "Vergleichen Sie beispielhafte Kosten für Eingabe- und Ausgabetokens bei fünf KI-Modellen.",
+    "language": "Sprachen",
+    "apps": "App-Katalog",
+    "home": "Zion Tech Group",
+    "services": "Dienstleistungen",
+    "plans": "Tarife",
+    "usage": "Ihre Nutzung",
+    "tokens": "Tokens pro Monat (Millionen)",
+    "models": "Modell",
+    "calls": "API-Aufrufe pro Monat (nur zur Orientierung)",
+    "calculate": "Kosten berechnen",
+    "compare": "Alle Modelle vergleichen",
+    "cost": "Kostenvergleich",
+    "annual": "Jahresprognose",
+    "recommended": "Was Sie als Nächstes prüfen sollten",
+    "reference": "Beispielpreise pro Million Tokens (USD)",
+    "model": "Modell",
+    "input": "Eingabe",
+    "output": "Ausgabe",
+    "context": "Kontext",
+    "inputCost": "Eingabekosten",
+    "outputCost": "Ausgabekosten",
+    "monthly": "Monatlich",
+    "yearly": "Jährlich",
+    "perMillion": "Pro Million",
+    "annualLine": "Jahreskosten für {model}: {amount}",
+    "assumptions": "Tokens pro Monat (in Millionen): {tokens}, jeweils für Eingabe und Ausgabe. Angegebene API-Aufrufe: {calls}. Diese Zahl ändert die Schätzung nicht.",
+    "lowest": "Niedrigste geschätzte Token-Kosten in diesem Vergleich: {model} ({amount} pro Million).",
+    "quality": "Testen Sie {model} mit denselben Aufgaben, bevor Sie Qualität oder Leistung vergleichen.",
+    "comparison": "Vergleichen Sie die monatlichen und jährlichen Schätzungen für alle Modelle in der Tabelle oben.",
+    "why": "So nutzen Sie diese Schätzungen",
+    "sample": "Die Referenzpreise sind feste Beispiele in US-Dollar, keine aktuellen Anbieterpreise und kein Angebot.",
+    "guide": "Verwenden Sie für jedes Modell dieselbe Arbeitslast und dieselben Bewertungskriterien.",
+    "verify": "Prüfen Sie vor der Auswahl aktuelle Preise, Nutzungsgrenzen und Zusatzgebühren des Anbieters.",
+    "security": "Sicherheit",
+    "cloud": "Cloud",
+    "staffing": "IT-Personal",
+    "readiness": "KI-Bereitschaft",
+    "discoveryPath": "/de/discovery/"
+  }
+};
 const pricing = {
-  gpt: { name: 'GPT-4o', input: 5, output: 15, context: '128K' },
-  claude: { name: 'Claude 3.5 Sonnet', input: 3, output: 15, context: '200K' },
-  gemini: { name: 'Gemini 2.5 Pro', input: 1.25, output: 10, context: '1M' },
-  llama: { name: 'Llama 3.3 70B', input: 0.70, output: 2.50, context: '128K' },
-  mistral: { name: 'Mistral Large 2', input: 2, output: 6, context: '128K' }
+  "gpt": {
+    "name": "GPT-4o",
+    "input": 5,
+    "output": 15,
+    "context": "128K"
+  },
+  "claude": {
+    "name": "Claude 3.5 Sonnet",
+    "input": 3,
+    "output": 15,
+    "context": "200K"
+  },
+  "gemini": {
+    "name": "Gemini 2.5 Pro",
+    "input": 1.25,
+    "output": 10,
+    "context": "1M"
+  },
+  "llama": {
+    "name": "Llama 3.3 70B",
+    "input": 0.7,
+    "output": 2.5,
+    "context": "128K"
+  },
+  "mistral": {
+    "name": "Mistral Large 2",
+    "input": 2,
+    "output": 6,
+    "context": "128K"
+  }
 };
 
+const requested = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+const locale = Object.hasOwn(copy, requested) ? requested : 'en';
+const t = copy[locale];
+const byId = id => document.getElementById(id);
+const money = new Intl.NumberFormat(t.format, { style: 'currency', currency: 'USD' });
+const number = new Intl.NumberFormat(t.format, { maximumFractionDigits: 6 });
+const usd = amount => money.format(amount);
+const format = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => values[key]);
+const org = 'https://ziontechgroup.com';
+
+document.documentElement.lang = t.lang;
+document.title = t.title + ' — Zion Tech Group';
+document.querySelector('meta[name="description"]').setAttribute('content', t.intro);
+document.querySelector('#language-options').setAttribute('aria-label', t.language);
+for (const node of document.querySelectorAll('[data-copy]')) {
+  node.textContent = t[node.dataset.copy];
+}
+for (const link of document.querySelectorAll('[data-language]')) {
+  if (link.dataset.language === locale) {
+    link.setAttribute('aria-current', 'page');
+  } else {
+    link.removeAttribute('aria-current');
+  }
+}
+for (const link of document.querySelectorAll('[data-directory]')) {
+  link.href = org + '/zion-app-network/directory-' + t.directory + '.html';
+}
+document.querySelector('[data-discovery]').href = org + t.discoveryPath;
+document.querySelector('[data-home]').href = org + (locale === 'en' ? '/' : '/' + t.directory + '/');
+for (const cell of document.querySelectorAll('[data-usd]')) {
+  cell.textContent = usd(Number(cell.dataset.usd));
+}
+
+function paragraph(text) {
+  const p = document.createElement('p');
+  p.textContent = text;
+  return p;
+}
+function renderTable(labels, rows) {
+  const makeCell = (tag, text, scope) => {
+    const cell = document.createElement(tag);
+    if (scope) {
+      cell.scope = scope;
+    }
+    cell.textContent = text;
+    return cell;
+  };
+  const table = document.createElement('table');
+  const head = document.createElement('thead');
+  const headers = document.createElement('tr');
+  headers.append(...labels.map(label => makeCell('th', label, 'col')));
+  head.append(headers);
+  table.append(head);
+  const body = document.createElement('tbody');
+  for (const [label, ...values] of rows) {
+    const row = document.createElement('tr');
+    row.append(makeCell('th', label, 'row'), ...values.map(value => makeCell('td', value)));
+    body.append(row);
+  }
+  table.append(body);
+  byId('costTable').replaceChildren(table);
+}
+function monthlyTokens() {
+  return parseFloat(byId('tokens').value) || 1;
+}
+function cheapestModel() {
+  return Object.values(pricing).reduce((best, model) =>
+    model.input + model.output < best.input + best.output ? model : best);
+}
+function estimatedCheapest() {
+  const model = cheapestModel();
+  return paragraph(format(t.lowest, { model: model.name, amount: usd(model.input + model.output) }));
+}
 function calculate() {
-  const tokens = parseFloat(document.getElementById('tokens').value) || 1;
-  const type = document.getElementById('modelType').value;
-  const calls = parseInt(document.getElementById('apiCalls').value) || 10000;
-  
-  const model = pricing[type];
-  const inputCost = (tokens * model.input).toFixed(2);
-  const outputCost = (tokens * model.output).toFixed(2);
-  const total = (parseFloat(inputCost) + parseFloat(outputCost)).toFixed(2);
-  const annual = (parseFloat(total) * 12).toFixed(2);
-  
-  document.getElementById('results').style.display = 'block';
-  document.getElementById('costTable').innerHTML = `
-    <table>
-      <tr><th>Model</th><th>Input Cost</th><th>Output Cost</th><th>Total/Month</th></tr>
-      <tr><td><strong>${model.name}</strong></td><td>$${inputCost}</td><td>$${outputCost}</td><td><strong>$${total}</strong></td></tr>
-    </table>
-  `;
-  document.getElementById('annualProjection').innerHTML = `
-    <p>Annual cost: <strong>$${annual}</strong> (${model.name})</p>
-    <p>Based on ${tokens}M tokens/month and ${calls.toLocaleString()} API calls</p>
-  `;
-  
-  const cheapest = Object.entries(pricing).sort((a,b) => (a[1].input + a[1].output) - (b[1].input + b[1].output))[0];
-  document.getElementById('recommendation').innerHTML = `
-    <p><span class="badge badge-green">💡 Recommendation</span></p>
-    <p>For cost optimization, consider <strong>${cheapest[1].name}</strong> ($${(cheapest[1].input + cheapest[1].output).toFixed(2)}/M tokens)</p>
-    <p>For best performance, <strong>${model.name}</strong> offers the best quality-to-cost ratio.</p>
-  `;
+  const tokens = monthlyTokens();
+  const model = pricing[byId('modelType').value];
+  const calls = parseInt(byId('apiCalls').value, 10) || 10000;
+  const input = Number((tokens * model.input).toFixed(2));
+  const output = Number((tokens * model.output).toFixed(2));
+  const total = Number((input + output).toFixed(2));
+  renderTable([t.model, t.inputCost, t.outputCost, t.monthly],
+    [[model.name, usd(input), usd(output), usd(total)]]);
+  byId('annualProjection').replaceChildren(
+    paragraph(format(t.annualLine, { model: model.name, amount: usd(total * 12) })),
+    paragraph(format(t.assumptions, { tokens: number.format(tokens), calls: number.format(calls) }))
+  );
+  byId('recommendation').replaceChildren(estimatedCheapest(), paragraph(format(t.quality, { model: model.name })));
+  byId('results').hidden = false;
 }
-
 function compareAll() {
-  const tokens = parseFloat(document.getElementById('tokens').value) || 1;
-  let html = '<table><tr><th>Model</th><th>Input</th><th>Output</th><th>Total/M</th><th>Monthly</th><th>Annual</th></tr>';
-  
-  Object.entries(pricing).forEach(([key, model]) => {
-    const monthly = (tokens * (model.input + model.output)).toFixed(2);
-    const annual = (monthly * 12).toFixed(2);
-    html += `<tr><td>${model.name}</td><td>$${model.input}</td><td>$${model.output}</td><td>$${(model.input + model.output).toFixed(2)}</td><td>$${monthly}</td><td>$${annual}</td></tr>`;
+  const tokens = monthlyTokens();
+  const rows = Object.values(pricing).map(model => {
+    const perMillion = model.input + model.output;
+    const monthly = Number((tokens * perMillion).toFixed(2));
+    return [model.name, usd(model.input), usd(model.output), usd(perMillion), usd(monthly), usd(monthly * 12)];
   });
-  
-  html += '</table>';
-  document.getElementById('results').style.display = 'block';
-  document.getElementById('costTable').innerHTML = html;
-  document.getElementById('annualProjection').innerHTML = '<p>Compare all models side-by-side above.</p>';
-  document.getElementById('recommendation').innerHTML = '<p>Use the <strong>Llama 3.3</strong> for lowest cost or <strong>Claude 3.5</strong> for best balance of quality and price.</p>';
+  renderTable([t.model, t.input, t.output, t.perMillion, t.monthly, t.yearly], rows);
+  byId('annualProjection').replaceChildren(paragraph(t.comparison));
+  byId('recommendation').replaceChildren(estimatedCheapest());
+  byId('results').hidden = false;
 }
+byId('calculate').addEventListener('click', calculate);
+byId('compareAll').addEventListener('click', compareAll);
 </script>
-
-<div class="nav" style="margin-top:2rem;border-top:1px solid #222;padding-top:1rem;">
-  <a href="https://ziontechgroup.com/apps/">← All Apps</a>
-  <a href="https://ziontechgroup.com/apps/ai-model-cost-calculator/">💰 Cost Calc</a>
-  <a href="https://ziontechgroup.com/apps/cybersecurity-risk-assessment/">🔒 Security</a>
-  <a href="https://ziontechgroup.com/apps/cloud-migration-calculator/">☁️ Cloud</a>
-  <a href="https://ziontechgroup.com/apps/it-staffing-calculator/">👥 Staffing</a>
-  <a href="https://ziontechgroup.com/apps/ai-readiness-score/">🧠 AI Readiness</a>
-</div>
 </body>
 </html>
