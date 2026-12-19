@@ -1,0 +1,148 @@
+"""Exercise the calculator's exact checked-out HTML without network navigation."""
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+import unittest
+
+from playwright.sync_api import expect, sync_playwright
+
+HTML = Path(__file__).resolve().parents[1] / "index.html"
+ORIGIN = "https://ziontechgroup.com"
+ENTRY = "/ai-model-cost-calculator/"
+LOCALES = {
+    "en": ("en", "en-US", "en", "Calculate cost", "Compare all models"),
+    "pt-br": ("pt-BR", "pt-BR", "pt", "Calcular custo", "Comparar todos os modelos"),
+    "es": ("es", "es-ES", "es", "Calcular coste", "Comparar todos los modelos"),
+    "fr": ("fr", "fr-FR", "fr", "Calculer le coût", "Comparer tous les modèles"),
+    "de": ("de", "de-DE", "de", "Kosten berechnen", "Alle Modelle vergleichen"),
+}
+
+
+class CalculatorBrowserTest(unittest.TestCase):
+    def test_exact_entry_at_both_viewports(self):
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            try:
+                for width, height in ((390, 640), (1366, 768)):
+                    context = browser.new_context(viewport={"width": width, "height": height})
+                    try:
+                        context.route("**/*", self.serve)
+                        page = context.new_page()
+                        for key, locale in LOCALES.items():
+                            with self.subTest(locale=key, width=width):
+                                self.exercise(page, key, locale)
+                    finally:
+                        context.close()
+            finally:
+                browser.close()
+
+    @staticmethod
+    def serve(route):
+        url = urlsplit(route.request.url)
+        if url.netloc == "ziontechgroup.com" and url.path == ENTRY:
+            route.fulfill(path=HTML, content_type="text/html; charset=utf-8")
+            return
+        for lang, _, directory, _, _ in LOCALES.values():
+            if url.netloc == "ziontechgroup.com" and url.path == f"/zion-app-network/directory-{directory}.html":
+                # Verify the navigation request, not the deployed directory content.
+                route.fulfill(content_type="text/html; charset=utf-8",
+                              body=f'<html lang="{lang}"><main id="directory">Directory</main></html>')
+                return
+        route.abort()
+
+    def exercise(self, page, key, locale):
+        lang, formatting, directory, calculate, compare = locale
+        page.goto(ORIGIN + ENTRY)
+        selector = page.locator(f'[data-language="{key}"]')
+        selector.press("Enter")
+        url = urlsplit(page.url)
+        self.assertEqual(url.path, ENTRY)
+        self.assertEqual(parse_qs(url.query), {} if key == "en" else {"lang": [key]})
+        expect(page.locator("html")).to_have_attribute("lang", lang)
+        expect(selector).to_have_attribute("aria-current", "page")
+        expect(page.locator("[data-language][aria-current='page']")).to_have_count(1)
+
+        act = page.get_by_role("button", name=calculate, exact=True)
+        compare_button = page.get_by_role("button", name=compare, exact=True)
+        tokens = page.locator("#tokens")
+        calls = page.locator("#apiCalls")
+        results = page.locator("#results")
+        error = page.locator("#input-error")
+        projection = page.locator("#annualProjection")
+        expect(results).to_be_hidden()
+        expect(tokens).to_have_value("1")
+        expect(calls).to_have_value("10000")
+        calls.press("Tab")
+        expect(act).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(results).to_be_visible()
+        expect(page.locator("#costTable tbody td").last).to_have_text(self.usd(page, formatting, 20))
+        expect(projection).to_contain_text(self.usd(page, formatting, 240))
+
+        calls.fill("17")
+        calls.press("Tab")
+        expect(act).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator("#costTable tbody td").last).to_have_text(self.usd(page, formatting, 20))
+        expect(projection).to_contain_text("17")
+
+        page.locator("#modelType").select_option("gemini")
+        tokens.fill("0.005")
+        calls.fill("")
+        act.press("Enter")
+        expect(results).to_be_visible()
+        expect(error).to_be_hidden()
+        expect(projection).to_contain_text(self.number(page, formatting, 0.005))
+
+        tokens.fill("0")
+        calls.fill("0")
+        calls.press("Tab")
+        expect(act).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator("#costTable tbody td").last).to_have_text(self.usd(page, formatting, 0))
+        expect(projection).to_contain_text(self.usd(page, formatting, 0))
+        page.keyboard.press("Tab")
+        expect(compare_button).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator("#costTable tbody tr")).to_have_count(5)
+        expect(page.locator("#costTable tbody tr").nth(2).locator("td").last).to_have_text(
+            self.usd(page, formatting, 0))
+
+        tokens.fill("-1")
+        act.press("Enter")
+        expect(results).to_be_hidden()
+        expect(error).to_be_visible()
+        expect(error).not_to_be_empty()
+        expect(tokens).to_have_attribute("aria-invalid", "true")
+        tokens.fill("1")
+        calls.fill("1.5")
+        act.press("Enter")
+        expect(results).to_be_hidden()
+        expect(calls).to_have_attribute("aria-invalid", "true")
+        calls.fill("10000")
+        act.press("Enter")
+        expect(results).to_be_visible()
+        expect(error).to_be_hidden()
+        self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+
+        catalog = page.locator("[data-directory]")
+        catalog_url = ORIGIN + f"/zion-app-network/directory-{directory}.html"
+        expect(catalog).to_have_count(2)
+        expect(catalog.first).to_have_attribute("href", catalog_url)
+        expect(catalog.last).to_have_attribute("href", catalog_url)
+        catalog.last.press("Enter")
+        expect(page).to_have_url(catalog_url)
+        expect(page.locator("#directory")).to_be_visible()
+        expect(page.locator("html")).to_have_attribute("lang", lang)
+
+    @staticmethod
+    def usd(page, locale, value):
+        return page.evaluate("([lang, value]) => new Intl.NumberFormat(lang, "
+                             "{style: 'currency', currency: 'USD'}).format(value)", [locale, value])
+
+    @staticmethod
+    def number(page, locale, value):
+        return page.evaluate("([lang, value]) => new Intl.NumberFormat(lang).format(value)", [locale, value])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
