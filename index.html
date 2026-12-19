@@ -61,7 +61,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   <div class="grid">
     <div class="input-group">
       <label for="tokens" data-copy="tokens">Monthly tokens (millions)</label>
-      <input type="number" id="tokens" value="1" min="0.01" step="0.01">
+      <input type="number" id="tokens" value="1" min="0" step="any">
     </div>
     <div class="input-group">
       <label for="modelType" data-copy="models">Model</label>
@@ -75,11 +75,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     </div>
     <div class="input-group">
       <label for="apiCalls" data-copy="calls">API calls per month (reference only)</label>
-      <input type="number" id="apiCalls" value="10000" min="1" step="1000">
+      <input type="number" id="apiCalls" value="10000" min="0" step="1">
     </div>
   </div>
   <button id="calculate" type="button" data-copy="calculate">Calculate cost</button>
   <button id="compareAll" type="button" data-copy="compare">Compare all models</button>
+  <p id="input-error" role="alert" hidden></p>
 </div>
 <section id="results" class="result" aria-live="polite" hidden>
   <h3 data-copy="cost">Cost comparison</h3>
@@ -160,7 +161,7 @@ const copy = {
     "yearly": "Annual",
     "perMillion": "Per million",
     "annualLine": "Annual cost for {model}: {amount}",
-    "assumptions": "Estimate for {tokens} million tokens per month, applied to both input and output. {calls} API calls are shown for context only and do not affect the estimate.",
+    "assumptions": "Millions of tokens per month: {tokens}, for both input and output. API calls: {calls} (not used in the estimate).",
     "lowest": "Lowest estimated token cost in this comparison: {model} ({amount} per million).",
     "quality": "Test {model} on the same tasks before comparing quality or performance.",
     "comparison": "Compare the monthly and annual estimates for all models in the table above.",
@@ -172,7 +173,10 @@ const copy = {
     "cloud": "Cloud",
     "staffing": "Staffing",
     "readiness": "AI readiness",
-    "discoveryPath": "/en/discovery/"
+    "discoveryPath": "/en/discovery/",
+    "invalidTokens": "Enter a nonnegative number of millions of tokens within the calculator’s range.",
+    "invalidCalls": "Enter a nonnegative whole number of API calls, or leave it blank.",
+    "callsUnknown": "not provided"
   },
   "pt-br": {
     "format": "pt-BR",
@@ -206,7 +210,7 @@ const copy = {
     "yearly": "Anual",
     "perMillion": "Por milhão",
     "annualLine": "Custo anual de {model}: {amount}",
-    "assumptions": "Tokens por mês (em milhões): {tokens}, tanto na entrada quanto na saída. Chamadas de API informadas: {calls}. Esse número não altera a estimativa.",
+    "assumptions": "Tokens por mês (em milhões): {tokens}, tanto na entrada quanto na saída. Chamadas de API: {calls}. Esse número não altera a estimativa.",
     "lowest": "Menor custo estimado de tokens nesta comparação: {model} ({amount} por milhão).",
     "quality": "Teste {model} com as mesmas tarefas antes de comparar qualidade ou desempenho.",
     "comparison": "Compare as estimativas mensais e anuais dos modelos na tabela acima.",
@@ -218,7 +222,10 @@ const copy = {
     "cloud": "Nuvem",
     "staffing": "Equipe de TI",
     "readiness": "Prontidão para IA",
-    "discoveryPath": "/discovery/"
+    "discoveryPath": "/discovery/",
+    "invalidTokens": "Informe um valor não negativo em milhões de tokens, dentro do intervalo da calculadora.",
+    "invalidCalls": "Informe um número inteiro não negativo de chamadas de API ou deixe o campo vazio.",
+    "callsUnknown": "não informadas"
   },
   "es": {
     "format": "es-ES",
@@ -252,7 +259,7 @@ const copy = {
     "yearly": "Anual",
     "perMillion": "Por millón",
     "annualLine": "Coste anual de {model}: {amount}",
-    "assumptions": "Tokens al mes (en millones): {tokens}, tanto de entrada como de salida. Llamadas a la API indicadas: {calls}. Esta cifra no afecta a la estimación.",
+    "assumptions": "Tokens al mes (en millones): {tokens}, tanto de entrada como de salida. Llamadas a la API: {calls}. Esta cifra no afecta a la estimación.",
     "lowest": "Menor coste estimado de tokens en esta comparación: {model} ({amount} por millón).",
     "quality": "Pruebe {model} con las mismas tareas antes de comparar la calidad o el rendimiento.",
     "comparison": "Compare en la tabla anterior las estimaciones mensuales y anuales de todos los modelos.",
@@ -264,7 +271,10 @@ const copy = {
     "cloud": "Nube",
     "staffing": "Personal de TI",
     "readiness": "Preparación para la IA",
-    "discoveryPath": "/es/discovery/"
+    "discoveryPath": "/es/discovery/",
+    "invalidTokens": "Introduzca un valor no negativo en millones de tokens, dentro del rango de la calculadora.",
+    "invalidCalls": "Introduzca un número entero no negativo de llamadas a la API o deje el campo en blanco.",
+    "callsUnknown": "no indicadas"
   },
   "fr": {
     "format": "fr-FR",
@@ -298,7 +308,7 @@ const copy = {
     "yearly": "Annuel",
     "perMillion": "Par million",
     "annualLine": "Coût annuel pour {model} : {amount}",
-    "assumptions": "Jetons par mois (en millions) : {tokens}, en entrée comme en sortie. Appels API indiqués : {calls}. Ce nombre ne modifie pas l’estimation.",
+    "assumptions": "Jetons par mois (en millions) : {tokens}, en entrée comme en sortie. Appels API : {calls}. Ce nombre ne modifie pas l’estimation.",
     "lowest": "Coût estimé des jetons le plus bas de cette comparaison : {model} ({amount} par million).",
     "quality": "Testez {model} sur les mêmes tâches avant de comparer la qualité ou les performances.",
     "comparison": "Comparez les estimations mensuelles et annuelles de tous les modèles dans le tableau ci-dessus.",
@@ -310,7 +320,10 @@ const copy = {
     "cloud": "Cloud",
     "staffing": "Équipe informatique",
     "readiness": "Préparation à l’IA",
-    "discoveryPath": "/fr/discovery/"
+    "discoveryPath": "/fr/discovery/",
+    "invalidTokens": "Saisissez un nombre positif ou nul de millions de jetons, dans la plage du calculateur.",
+    "invalidCalls": "Saisissez un nombre entier positif ou nul d’appels API, ou laissez le champ vide.",
+    "callsUnknown": "non indiqués"
   },
   "de": {
     "format": "de-DE",
@@ -344,7 +357,7 @@ const copy = {
     "yearly": "Jährlich",
     "perMillion": "Pro Million",
     "annualLine": "Jahreskosten für {model}: {amount}",
-    "assumptions": "Tokens pro Monat (in Millionen): {tokens}, jeweils für Eingabe und Ausgabe. Angegebene API-Aufrufe: {calls}. Diese Zahl ändert die Schätzung nicht.",
+    "assumptions": "Tokens pro Monat (in Millionen): {tokens}, jeweils für Eingabe und Ausgabe. API-Aufrufe: {calls}. Diese Zahl ändert die Schätzung nicht.",
     "lowest": "Niedrigste geschätzte Token-Kosten in diesem Vergleich: {model} ({amount} pro Million).",
     "quality": "Testen Sie {model} mit denselben Aufgaben, bevor Sie Qualität oder Leistung vergleichen.",
     "comparison": "Vergleichen Sie die monatlichen und jährlichen Schätzungen für alle Modelle in der Tabelle oben.",
@@ -356,7 +369,10 @@ const copy = {
     "cloud": "Cloud",
     "staffing": "IT-Personal",
     "readiness": "KI-Bereitschaft",
-    "discoveryPath": "/de/discovery/"
+    "discoveryPath": "/de/discovery/",
+    "invalidTokens": "Geben Sie eine nicht negative Anzahl an Millionen Tokens innerhalb des Rechenbereichs ein.",
+    "invalidCalls": "Geben Sie eine nicht negative ganze Anzahl von API-Aufrufen ein oder lassen Sie das Feld leer.",
+    "callsUnknown": "nicht angegeben"
   }
 };
 const pricing = {
@@ -397,7 +413,8 @@ const locale = Object.hasOwn(copy, requested) ? requested : 'en';
 const t = copy[locale];
 const byId = id => document.getElementById(id);
 const money = new Intl.NumberFormat(t.format, { style: 'currency', currency: 'USD' });
-const number = new Intl.NumberFormat(t.format, { maximumFractionDigits: 6 });
+const number = new Intl.NumberFormat(t.format, { maximumSignificantDigits: 15 });
+const wholeNumber = new Intl.NumberFormat(t.format);
 const usd = amount => money.format(amount);
 const format = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => values[key]);
 const org = 'https://ziontechgroup.com';
@@ -454,8 +471,28 @@ function renderTable(labels, rows) {
   table.append(body);
   byId('costTable').replaceChildren(table);
 }
+function clearInputError() {
+  byId('input-error').textContent = '';
+  byId('input-error').hidden = true;
+  byId('tokens').removeAttribute('aria-invalid');
+  byId('apiCalls').removeAttribute('aria-invalid');
+}
+function showInputError(input, message) {
+  byId('results').hidden = true;
+  byId('input-error').hidden = false;
+  byId('input-error').textContent = message;
+  input.setAttribute('aria-invalid', 'true');
+}
 function monthlyTokens() {
-  return parseFloat(byId('tokens').value) || 1;
+  const input = byId('tokens');
+  const tokens = input.valueAsNumber;
+  // Keep annual USD amounts within the safe range for representing cents.
+  const highestRate = Math.max(...Object.values(pricing).map(model => model.input + model.output));
+  if (!Number.isFinite(tokens) || tokens < 0 || tokens * highestRate * 12 > Number.MAX_SAFE_INTEGER / 100) {
+    showInputError(input, t.invalidTokens);
+    return null;
+  }
+  return tokens === 0 ? 0 : tokens;
 }
 function cheapestModel() {
   return Object.values(pricing).reduce((best, model) =>
@@ -466,9 +503,20 @@ function estimatedCheapest() {
   return paragraph(format(t.lowest, { model: model.name, amount: usd(model.input + model.output) }));
 }
 function calculate() {
+  clearInputError();
   const tokens = monthlyTokens();
+  if (tokens === null) {
+    return;
+  }
   const model = pricing[byId('modelType').value];
-  const calls = parseInt(byId('apiCalls').value, 10) || 10000;
+  const callsInput = byId('apiCalls');
+  const calls = callsInput.valueAsNumber;
+  if ((callsInput.value !== '' || callsInput.validity.badInput) &&
+      (!Number.isSafeInteger(calls) || calls < 0)) {
+    showInputError(callsInput, t.invalidCalls);
+    return;
+  }
+  const callsLabel = callsInput.value === '' ? t.callsUnknown : wholeNumber.format(calls);
   const input = Number((tokens * model.input).toFixed(2));
   const output = Number((tokens * model.output).toFixed(2));
   const total = Number((input + output).toFixed(2));
@@ -476,13 +524,17 @@ function calculate() {
     [[model.name, usd(input), usd(output), usd(total)]]);
   byId('annualProjection').replaceChildren(
     paragraph(format(t.annualLine, { model: model.name, amount: usd(total * 12) })),
-    paragraph(format(t.assumptions, { tokens: number.format(tokens), calls: number.format(calls) }))
+    paragraph(format(t.assumptions, { tokens: number.format(tokens), calls: callsLabel }))
   );
   byId('recommendation').replaceChildren(estimatedCheapest(), paragraph(format(t.quality, { model: model.name })));
   byId('results').hidden = false;
 }
 function compareAll() {
+  clearInputError();
   const tokens = monthlyTokens();
+  if (tokens === null) {
+    return;
+  }
   const rows = Object.values(pricing).map(model => {
     const perMillion = model.input + model.output;
     const monthly = Number((tokens * perMillion).toFixed(2));
