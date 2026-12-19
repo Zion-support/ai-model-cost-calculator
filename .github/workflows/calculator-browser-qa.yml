@@ -1,0 +1,35 @@
+name: Calculator browser QA
+
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'tests/**'
+      - '.github/workflows/calculator-browser-qa.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify translation and calculation fixtures
+        run: node --test tests/calculator.test.cjs
+      - name: Install test-only Chromium
+        run: |
+          python3 -m venv "$RUNNER_TEMP/calculator-qa"
+          "$RUNNER_TEMP/calculator-qa/bin/python" -m pip install playwright==1.62.0
+          "$RUNNER_TEMP/calculator-qa/bin/python" -m playwright install --with-deps chromium
+      - name: Verify five locales on desktop and mobile
+        run: '"$RUNNER_TEMP/calculator-qa/bin/python" tests/browser_calculator.py'
+      - name: Record main branch protection evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '{name, protected, head: .commit.sha}'
+          gh api "repos/$GITHUB_REPOSITORY/rules/branches/main" --jq 'map(.type)'
