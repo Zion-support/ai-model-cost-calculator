@@ -23,7 +23,9 @@ class Element {
     this.listeners = new Map();
     this.children = [];
     this.textContent = '';
+    this.validity = { badInput: false };
   }
+  get valueAsNumber() { return this.value === '' ? NaN : Number(this.value); }
   setAttribute(k, v) { this.attrs.set(k, v); }
   removeAttribute(k) { this.attrs.delete(k); }
   append(...xs) { this.children.push(...xs); }
@@ -133,5 +135,43 @@ for (const [key, [lang, format, dir, calculate, compare, discovery]] of Object.e
     assert.equal(all.children[1].children.length, 5);
     assert.deepEqual(row(all, 2), ['Gemini 2.5 Pro', formatUsd(1.25), formatUsd(10), formatUsd(11.25), formatUsd(14.06), formatUsd(168.72)]);
     assert.deepEqual(headers(all).slice(0, 3), [f.copy.model, f.copy.input, f.copy.output]);
+
+    f.ids.tokens.value = '0';
+    f.ids.apiCalls.value = '0';
+    f.ids.calculate.activate();
+    assert.deepEqual(row(f.ids.costTable.children[0], 0), ['Gemini 2.5 Pro', formatUsd(0), formatUsd(0), formatUsd(0)]);
+    assert.ok(f.ids.annualProjection.children[0].textContent.includes(formatUsd(0)));
+    assert.ok(f.ids.annualProjection.children[1].textContent.includes(new Intl.NumberFormat(format).format(0)));
+    f.ids.compareAll.activate();
+    assert.deepEqual(row(f.ids.costTable.children[0], 2).slice(-2), [formatUsd(0), formatUsd(0)]);
+
+    f.ids.tokens.value = '0.005';
+    f.ids.apiCalls.value = '';
+    f.ids.calculate.activate();
+    assert.equal(f.ids.results.hidden, false);
+    assert.ok(f.ids.annualProjection.children[1].textContent.includes(new Intl.NumberFormat(format, { maximumSignificantDigits: 15 }).format(0.005)));
+    assert.equal(f.ids['input-error'].hidden, true);
+    for (const invalid of ['', '-1', 'garbage', '1e308']) {
+      f.ids.tokens.value = invalid;
+      for (const action of ['calculate', 'compareAll']) {
+        f.ids[action].activate();
+        assert.equal(f.ids.results.hidden, true);
+        assert.equal(f.ids.tokens.attrs.get('aria-invalid'), 'true');
+        assert.equal(f.ids['input-error'].hidden, false);
+        assert.ok(f.ids['input-error'].textContent.length);
+      }
+    }
+    f.ids.tokens.value = '1';
+    for (const invalid of ['-2', '1.5']) {
+      f.ids.apiCalls.value = invalid;
+      f.ids.calculate.activate();
+      assert.equal(f.ids.results.hidden, true);
+      assert.equal(f.ids.apiCalls.attrs.get('aria-invalid'), 'true');
+    }
+    f.ids.apiCalls.value = '10000';
+    f.ids.calculate.activate();
+    assert.equal(f.ids['input-error'].hidden, true);
+    assert.equal(f.ids.tokens.attrs.has('aria-invalid'), false);
+    assert.equal(f.ids.apiCalls.attrs.has('aria-invalid'), false);
   });
 }
