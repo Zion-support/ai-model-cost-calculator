@@ -47,6 +47,12 @@ class CalculatorBrowserTest(unittest.TestCase):
                 route.fulfill(content_type="text/html; charset=utf-8",
                               body=f'<html lang="{lang}"><main id="directory">Directory</main></html>')
                 return
+        for key, (lang, _, _, _, _) in LOCALES.items():
+            staffing_path = "/it-staffing-calculator/" + ("" if key == "en" else f"index-{key}.html")
+            if route.request.method == "GET" and url.netloc == "ziontechgroup.com" and url.path == staffing_path and not url.query:
+                route.fulfill(content_type="text/html; charset=utf-8",
+                              body=f'<html lang="{lang}"><h1 id="staffing-example">Staffing example fixture</h1></html>')
+                return
         route.abort()
 
     def exercise(self, page, key, locale):
@@ -60,6 +66,22 @@ class CalculatorBrowserTest(unittest.TestCase):
         expect(page.locator("html")).to_have_attribute("lang", lang)
         expect(selector).to_have_attribute("aria-current", "page")
         expect(page.locator("[data-language][aria-current='page']")).to_have_count(1)
+
+        staffing = page.locator("[data-staffing]")
+        staffing_url = ORIGIN + "/it-staffing-calculator/" + ("" if key == "en" else f"index-{key}.html")
+        expect(staffing).to_have_attribute("href", staffing_url)
+        expect(staffing).to_have_attribute("lang", lang)
+        expect(staffing).to_have_attribute("hreflang", lang)
+        origin_page = page.url
+        page.locator('a[data-copy="cloud"]').press("Tab")
+        expect(staffing).to_be_focused()
+        staffing.press("Enter")
+        expect(page).to_have_url(staffing_url)
+        expect(page.locator("html")).to_have_attribute("lang", lang)
+        expect(page.locator("#staffing-example")).to_be_visible()
+        page.go_back()
+        expect(page).to_have_url(origin_page)
+        expect(page.locator("html")).to_have_attribute("lang", lang)
 
         act = page.get_by_role("button", name=calculate, exact=True)
         compare_button = page.get_by_role("button", name=compare, exact=True)

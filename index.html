@@ -122,7 +122,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     <a href="https://ziontechgroup.com/zion-app-network/directory-en.html" data-directory data-copy="apps">App catalog</a>
     <a href="https://ziontechgroup.com/apps/cybersecurity-risk-assessment/" data-copy="security">Security</a>
     <a href="https://ziontechgroup.com/apps/cloud-migration-calculator/" data-copy="cloud">Cloud</a>
-    <a href="https://ziontechgroup.com/apps/it-staffing-calculator/" data-copy="staffing">Staffing</a>
+    <a href="https://ziontechgroup.com/it-staffing-calculator/" data-staffing data-copy="staffing" lang="en" hreflang="en">Staffing</a>
     <a href="https://ziontechgroup.com/apps/ai-readiness-score/" data-copy="readiness">AI readiness</a>
   </nav>
 </footer>
@@ -437,6 +437,10 @@ for (const link of document.querySelectorAll('[data-directory]')) {
   link.href = org + '/zion-app-network/directory-' + t.directory + '.html';
 }
 document.querySelector('[data-discovery]').href = org + t.discoveryPath;
+const staffingLink = document.querySelector('[data-staffing]');
+staffingLink.href = org + '/it-staffing-calculator/' + (locale === 'en' ? '' : 'index-' + locale + '.html');
+staffingLink.setAttribute('lang', t.lang);
+staffingLink.setAttribute('hreflang', t.lang);
 document.querySelector('[data-home]').href = org + (locale === 'en' ? '/' : '/' + t.directory + '/');
 for (const cell of document.querySelectorAll('[data-usd]')) {
   cell.textContent = usd(Number(cell.dataset.usd));

@@ -58,6 +58,7 @@ function fixture(search) {
     '#language-options': ids['language-options'],
     '[data-home]': new Element(),
     '[data-discovery]': new Element(),
+    '[data-staffing]': new Element(),
     'meta[name="description"]': new Element()
   };
   const document = {
@@ -81,8 +82,11 @@ test('English default and unknown locale load the same original entry point', ()
     assert.equal(f.document.documentElement.lang, 'en');
     assert.equal(f.ids.results.hidden, true);
     assert.equal(f.copy.calculate, 'Calculate cost');
+    assert.equal(f.selectors['[data-staffing]'].href, 'https://ziontechgroup.com/it-staffing-calculator/');
   }
   assert.doesNotMatch(html, /<form\b|<script\s[^>]*src=|Plans from \$99|99\.97%|SOC 2|40-60%/i);
+  assert.match(html, /<a href="https:\/\/ziontechgroup\.com\/it-staffing-calculator\/" data-staffing data-copy="staffing" lang="en" hreflang="en">/);
+  assert.doesNotMatch(html, /\/apps\/it-staffing-calculator\//);
   assert.match(html, /<button id="calculate" type="button"/);
   assert.match(html, /<button id="compareAll" type="button"/);
   for (const id of ['tokens', 'modelType', 'apiCalls']) {
@@ -111,6 +115,10 @@ for (const [key, [lang, format, dir, calculate, compare, discovery]] of Object.e
       assert.equal(a.href, 'https://ziontechgroup.com/zion-app-network/directory-' + dir + '.html');
     }
     assert.equal(f.selectors['[data-discovery]'].href, 'https://ziontechgroup.com/' + (dir === 'pt' ? '' : dir + '/') + 'discovery/');
+    const staffing = f.selectors['[data-staffing]'];
+    assert.equal(staffing.href, 'https://ziontechgroup.com/it-staffing-calculator/' + (key === 'en' ? '' : 'index-' + key + '.html'));
+    assert.equal(staffing.attrs.get('lang'), lang);
+    assert.equal(staffing.attrs.get('hreflang'), lang);
     assert.ok(f.groups['[data-copy]'].every(n => typeof n.textContent === 'string' && n.textContent.length));
     assert.equal(f.groups['[data-usd]'][0].textContent, formatUsd(5));
 
