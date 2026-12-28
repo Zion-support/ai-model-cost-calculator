@@ -52,7 +52,7 @@ function fixture(search) {
   for (const name of ['tokens', 'apiCalls']) {
     ids[name].value = html.match(new RegExp('id="' + name + '" value="([^"]+)"'))[1];
   }
-  ids.modelType.value = html.match(/<select id="modelType">\s*<option value="([^"]+)"/)[1];
+  ids.modelType.value = html.match(/<select id="modelType" aria-describedby="token-method">\s*<option value="([^"]+)"/)[1];
   ids.results.hidden = true;
   const selectors = {
     '#language-options': ids['language-options'],
@@ -73,6 +73,19 @@ function fixture(search) {
   return { document, ids, selectors, groups,
     copy: Object.fromEntries(groups['[data-copy]'].map(n => [n.dataset.copy, n.textContent])) };
 }
+const exactModelNames={"gpt":"GPT-4o","claude":"Claude 3.5 Sonnet","gemini":"Gemini 2.5 Pro","llama":"Llama 3.3 70B","mistral":"Mistral Large 2"};
+const tokenMethodCopy={"en":"The token amount is applied separately to input and output: 1 means one million input plus one million output tokens, not one million combined. Only the five exact models in the selector are calculated. GPT-4 Turbo and Claude 3 Opus appear in the reference table for illustration only; API calls are not priced.","pt-br":"A quantidade de tokens é aplicada separadamente à entrada e à saída: 1 significa um milhão de tokens de entrada mais um milhão de saída, não um milhão no total. Só os cinco modelos exatos do seletor são calculados. GPT-4 Turbo e Claude 3 Opus aparecem na tabela apenas como referência; chamadas de API não são precificadas.","es":"La cantidad de tokens se aplica por separado a la entrada y a la salida: 1 significa un millón de tokens de entrada más un millón de salida, no un millón en total. Solo se calculan los cinco modelos exactos del selector. GPT-4 Turbo y Claude 3 Opus aparecen en la tabla únicamente como referencia; las llamadas a la API no se cobran en la estimación.","fr":"La quantité de jetons s’applique séparément à l’entrée et à la sortie : 1 signifie un million de jetons d’entrée plus un million de sortie, et non un million au total. Seuls les cinq modèles exacts du sélecteur sont calculés. GPT-4 Turbo et Claude 3 Opus figurent dans le tableau à titre indicatif seulement ; les appels API ne sont pas chiffrés.","de":"Die Tokenmenge gilt getrennt für Eingabe und Ausgabe: 1 bedeutet eine Million Eingabetokens plus eine Million Ausgabetokens, nicht eine Million insgesamt. Berechnet werden nur die fünf konkreten Modelle im Auswahlmenü. GPT-4 Turbo und Claude 3 Opus stehen nur zur Orientierung in der Referenztabelle; API-Aufrufe werden nicht bepreist."};
+function checkMethod(markup){
+ const options=[...markup.matchAll(/<option value="([^"]+)">([^<]+)<\/option>/g)].map(([,value,name])=>[value,name]);
+ assert.deepEqual(options,Object.entries(exactModelNames));
+ assert.match(markup,/<input[^>]*id="tokens"[^>]*aria-describedby="token-method"/);
+ assert.match(markup,/<select id="modelType" aria-describedby="token-method">/);
+ assert.match(markup,/<p id="token-method" data-copy="tokenMethod">/);
+}
+checkMethod(html);
+assert.throws(()=>checkMethod(html.replace('>GPT-4o</option>','>GPT-4 / GPT-4o</option>')));
+assert.throws(()=>checkMethod(html.replace('aria-describedby="token-method"','')));
+assert.throws(()=>checkMethod(html.replace('id="token-method"','id="missing-method"')));
 const finopsLabels={"en":"Review cost per accepted result in FinOps","pt-br":"Revisar o custo por resultado aceito no FinOps","es":"Revisar el coste por resultado aceptado en FinOps","fr":"Examiner le coût par résultat accepté dans FinOps","de":"Kosten pro akzeptiertem Ergebnis im FinOps prüfen"};
 const finopsNotes={"en":"A token-cost estimate is not a total cost or a cost per accepted result. Include rejected results, retries and operating costs; compare quality using the same criteria. No usage data is transferred to the separate fictional FinOps example.","pt-br":"A estimativa de custos de tokens não é um custo total nem um custo por resultado aceito. Inclua resultados rejeitados, novas tentativas e custos operacionais; compare a qualidade com os mesmos critérios. Nenhum dado de consumo é transferido ao exemplo fictício separado do FinOps.","es":"Una estimación del coste de tokens no es el coste total ni el coste por resultado aceptado. Incluye resultados rechazados, reintentos y costes operativos; compara la calidad con los mismos criterios. No se transfieren datos de consumo al ejemplo ficticio independiente de FinOps.","fr":"Une estimation du coût des jetons n’est ni le coût total ni le coût par résultat accepté. Incluez les résultats refusés, les nouvelles tentatives et les coûts opérationnels ; comparez la qualité selon les mêmes critères. Aucune donnée de consommation n’est transférée à l’exemple fictif distinct de FinOps.","de":"Eine Schätzung der Tokenkosten ist weder ein Gesamtkostenwert noch ein Kostenwert pro akzeptiertem Ergebnis. Berücksichtigen Sie abgelehnte Ergebnisse, Wiederholungsversuche und Betriebskosten; vergleichen Sie die Qualität anhand derselben Kriterien. Es werden keine Nutzungsdaten an das separate fiktive FinOps-Beispiel übertragen."};
 const finopsURL=key=>'https://ziontechgroup.com/zion-ai-finops/'+(key==='en'?'':cases[key][2]+'/')+'#main';
@@ -131,6 +144,7 @@ for (const [key, [lang, format, dir, calculate, compare, discovery]] of Object.e
     assert.equal(finops.attrs.get('hreflang'),lang);
     assert.equal(f.copy.finopsLink,finopsLabels[key]);
     assert.equal(f.copy.finopsNote,finopsNotes[key]);
+    assert.equal(f.copy.tokenMethod,tokenMethodCopy[key]);
     assert.ok(fs.readFileSync(path.join(__dirname,'..','README.md'),'utf8').includes(finopsURL(key)));
     assert.ok(f.groups['[data-copy]'].every(n => typeof n.textContent === 'string' && n.textContent.length));
     assert.equal(f.groups['[data-usd]'][0].textContent, formatUsd(5));
@@ -147,6 +161,11 @@ for (const [key, [lang, format, dir, calculate, compare, discovery]] of Object.e
     assert.deepEqual(row(f.ids.costTable.children[0], 0), row(table, 0));
     assert.ok(f.ids.annualProjection.children[1].textContent.includes(new Intl.NumberFormat(format).format(23456)));
 
+    for(const [model,expected] of Object.entries({gpt:[5,15,20],claude:[3,15,18],gemini:[1.25,10,11.25],llama:[0.7,2.5,3.2],mistral:[2,6,8]})){
+      f.ids.modelType.value=model;
+      f.ids.calculate.activate();
+      assert.deepEqual(row(f.ids.costTable.children[0],0),[exactModelNames[model],...expected.map(formatUsd)]);
+    }
     f.ids.modelType.value = 'gemini';
     f.ids.tokens.value = '1.25';
     f.ids.calculate.activate();

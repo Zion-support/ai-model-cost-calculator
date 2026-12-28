@@ -1,6 +1,6 @@
 # AI Model Cost Calculator
 
-Browser-local token-cost estimates for five example models using fixed illustrative USD input and output rates. The entered monthly token quantity is used for both input and output; API call count is reference only, not priced. This is not a live quote, an API billing calculator or a total cost of ownership assessment.
+Browser-local token-cost estimates for five example models using fixed illustrative USD input and output rates. The entered monthly token quantity is applied separately to input and output: 1 means one million input plus one million output tokens. Only GPT-4o, Claude 3.5 Sonnet, Gemini 2.5 Pro, Llama 3.3 70B and Mistral Large 2 are calculated; GPT-4 Turbo and Claude 3 Opus are reference table examples only. API call count is reference only, not priced. This is not a live quote, an API billing calculator or a total cost of ownership assessment.
 
 - 🌐 Live app: https://ziontechgroup.com/ai-model-cost-calculator/
 - 💼 Plans & pricing: https://ziontechgroup.com/en/plans/

@@ -58,19 +58,20 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 <p class="subtitle" data-copy="intro">Compare example input and output token costs across five AI models.</p>
 <div class="card">
   <h2 data-copy="usage">Your usage</h2>
+  <p id="token-method" data-copy="tokenMethod">The token amount is applied separately to input and output: 1 means one million input plus one million output tokens, not one million combined. Only the five exact models in the selector are calculated. GPT-4 Turbo and Claude 3 Opus appear in the reference table for illustration only; API calls are not priced.</p>
   <div class="grid">
     <div class="input-group">
       <label for="tokens" data-copy="tokens">Monthly tokens (millions)</label>
-      <input type="number" id="tokens" value="1" min="0" step="any">
+      <input type="number" id="tokens" value="1" min="0" step="any" aria-describedby="token-method">
     </div>
     <div class="input-group">
       <label for="modelType" data-copy="models">Model</label>
-      <select id="modelType">
-        <option value="gpt">GPT-4 / GPT-4o</option>
-        <option value="claude">Claude 3.5 / 4</option>
+      <select id="modelType" aria-describedby="token-method">
+        <option value="gpt">GPT-4o</option>
+        <option value="claude">Claude 3.5 Sonnet</option>
         <option value="gemini">Gemini 2.5 Pro</option>
-        <option value="llama">Llama 3.3 / 4</option>
-        <option value="mistral">Mistral Large</option>
+        <option value="llama">Llama 3.3 70B</option>
+        <option value="mistral">Mistral Large 2</option>
       </select>
     </div>
     <div class="input-group">
@@ -180,7 +181,8 @@ const copy = {
     "invalidCalls": "Enter a nonnegative whole number of API calls, or leave it blank.",
     "callsUnknown": "not provided",
     "finopsLink": "Review cost per accepted result in FinOps",
-    "finopsNote": "A token-cost estimate is not a total cost or a cost per accepted result. Include rejected results, retries and operating costs; compare quality using the same criteria. No usage data is transferred to the separate fictional FinOps example."
+    "finopsNote": "A token-cost estimate is not a total cost or a cost per accepted result. Include rejected results, retries and operating costs; compare quality using the same criteria. No usage data is transferred to the separate fictional FinOps example.",
+    "tokenMethod": "The token amount is applied separately to input and output: 1 means one million input plus one million output tokens, not one million combined. Only the five exact models in the selector are calculated. GPT-4 Turbo and Claude 3 Opus appear in the reference table for illustration only; API calls are not priced."
   },
   "pt-br": {
     "format": "pt-BR",
@@ -231,7 +233,8 @@ const copy = {
     "invalidCalls": "Informe um número inteiro não negativo de chamadas de API ou deixe o campo vazio.",
     "callsUnknown": "não informadas",
     "finopsLink": "Revisar o custo por resultado aceito no FinOps",
-    "finopsNote": "A estimativa de custos de tokens não é um custo total nem um custo por resultado aceito. Inclua resultados rejeitados, novas tentativas e custos operacionais; compare a qualidade com os mesmos critérios. Nenhum dado de consumo é transferido ao exemplo fictício separado do FinOps."
+    "finopsNote": "A estimativa de custos de tokens não é um custo total nem um custo por resultado aceito. Inclua resultados rejeitados, novas tentativas e custos operacionais; compare a qualidade com os mesmos critérios. Nenhum dado de consumo é transferido ao exemplo fictício separado do FinOps.",
+    "tokenMethod": "A quantidade de tokens é aplicada separadamente à entrada e à saída: 1 significa um milhão de tokens de entrada mais um milhão de saída, não um milhão no total. Só os cinco modelos exatos do seletor são calculados. GPT-4 Turbo e Claude 3 Opus aparecem na tabela apenas como referência; chamadas de API não são precificadas."
   },
   "es": {
     "format": "es-ES",
@@ -282,7 +285,8 @@ const copy = {
     "invalidCalls": "Introduzca un número entero no negativo de llamadas a la API o deje el campo en blanco.",
     "callsUnknown": "no indicadas",
     "finopsLink": "Revisar el coste por resultado aceptado en FinOps",
-    "finopsNote": "Una estimación del coste de tokens no es el coste total ni el coste por resultado aceptado. Incluye resultados rechazados, reintentos y costes operativos; compara la calidad con los mismos criterios. No se transfieren datos de consumo al ejemplo ficticio independiente de FinOps."
+    "finopsNote": "Una estimación del coste de tokens no es el coste total ni el coste por resultado aceptado. Incluye resultados rechazados, reintentos y costes operativos; compara la calidad con los mismos criterios. No se transfieren datos de consumo al ejemplo ficticio independiente de FinOps.",
+    "tokenMethod": "La cantidad de tokens se aplica por separado a la entrada y a la salida: 1 significa un millón de tokens de entrada más un millón de salida, no un millón en total. Solo se calculan los cinco modelos exactos del selector. GPT-4 Turbo y Claude 3 Opus aparecen en la tabla únicamente como referencia; las llamadas a la API no se cobran en la estimación."
   },
   "fr": {
     "format": "fr-FR",
@@ -333,7 +337,8 @@ const copy = {
     "invalidCalls": "Saisissez un nombre entier positif ou nul d’appels API, ou laissez le champ vide.",
     "callsUnknown": "non indiqués",
     "finopsLink": "Examiner le coût par résultat accepté dans FinOps",
-    "finopsNote": "Une estimation du coût des jetons n’est ni le coût total ni le coût par résultat accepté. Incluez les résultats refusés, les nouvelles tentatives et les coûts opérationnels ; comparez la qualité selon les mêmes critères. Aucune donnée de consommation n’est transférée à l’exemple fictif distinct de FinOps."
+    "finopsNote": "Une estimation du coût des jetons n’est ni le coût total ni le coût par résultat accepté. Incluez les résultats refusés, les nouvelles tentatives et les coûts opérationnels ; comparez la qualité selon les mêmes critères. Aucune donnée de consommation n’est transférée à l’exemple fictif distinct de FinOps.",
+    "tokenMethod": "La quantité de jetons s’applique séparément à l’entrée et à la sortie : 1 signifie un million de jetons d’entrée plus un million de sortie, et non un million au total. Seuls les cinq modèles exacts du sélecteur sont calculés. GPT-4 Turbo et Claude 3 Opus figurent dans le tableau à titre indicatif seulement ; les appels API ne sont pas chiffrés."
   },
   "de": {
     "format": "de-DE",
@@ -384,7 +389,8 @@ const copy = {
     "invalidCalls": "Geben Sie eine nicht negative ganze Anzahl von API-Aufrufen ein oder lassen Sie das Feld leer.",
     "callsUnknown": "nicht angegeben",
     "finopsLink": "Kosten pro akzeptiertem Ergebnis im FinOps prüfen",
-    "finopsNote": "Eine Schätzung der Tokenkosten ist weder ein Gesamtkostenwert noch ein Kostenwert pro akzeptiertem Ergebnis. Berücksichtigen Sie abgelehnte Ergebnisse, Wiederholungsversuche und Betriebskosten; vergleichen Sie die Qualität anhand derselben Kriterien. Es werden keine Nutzungsdaten an das separate fiktive FinOps-Beispiel übertragen."
+    "finopsNote": "Eine Schätzung der Tokenkosten ist weder ein Gesamtkostenwert noch ein Kostenwert pro akzeptiertem Ergebnis. Berücksichtigen Sie abgelehnte Ergebnisse, Wiederholungsversuche und Betriebskosten; vergleichen Sie die Qualität anhand derselben Kriterien. Es werden keine Nutzungsdaten an das separate fiktive FinOps-Beispiel übertragen.",
+    "tokenMethod": "Die Tokenmenge gilt getrennt für Eingabe und Ausgabe: 1 bedeutet eine Million Eingabetokens plus eine Million Ausgabetokens, nicht eine Million insgesamt. Berechnet werden nur die fünf konkreten Modelle im Auswahlmenü. GPT-4 Turbo und Claude 3 Opus stehen nur zur Orientierung in der Referenztabelle; API-Aufrufe werden nicht bepreist."
   }
 };
 const pricing = {
