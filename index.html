@@ -59,6 +59,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 <div class="card">
   <h2 data-copy="usage">Your usage</h2>
   <p id="token-method" data-copy="tokenMethod">The token amount is applied separately to input and output: 1 means one million input plus one million output tokens, not one million combined. Only the five exact models in the selector are calculated. GPT-4 Turbo and Claude 3 Opus appear in the reference table for illustration only; API calls are not priced.</p>
+  <p id="rounding-note" data-copy="roundingNote">Both views add the separately rounded input and output costs (USD cents), then multiply the monthly total by 12 for the annual illustration. For 0.003 million tokens in each direction, the GPT-4o example displays USD 0.01 + 0.04 = 0.05 per month, or USD 0.60 for 12 identical months. For unequal volumes, use a separate scenario; do not add the two calculators’ totals. These are rounded illustrations, not exact billing amounts. No usage data is transferred.</p>
   <div class="grid">
     <div class="input-group">
       <label for="tokens" data-copy="tokens">Monthly tokens (millions)</label>
@@ -117,6 +118,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   </ul>
   <p id="finops-note" data-copy="finopsNote">A token-cost estimate is not a total cost or a cost per accepted result. Include rejected results, retries and operating costs; compare quality using the same criteria. No usage data is transferred to the separate fictional FinOps example.</p>
   <p><a id="finops-evidence-link" href="https://ziontechgroup.com/zion-ai-finops/#main" lang="en" hreflang="en" aria-describedby="finops-note" data-copy="finopsLink">Review cost per accepted result in FinOps</a></p>
+  <p><a id="llm-assumptions-link" href="https://ziontechgroup.com/llm-cost-optimizer/#cost-comparison" lang="en" hreflang="en" aria-describedby="rounding-note" data-copy="llmLink">Explore separate input/output assumptions in the LLM Cost Optimizer</a></p>
 </div>
 </main>
 <footer class="footer">
@@ -182,7 +184,9 @@ const copy = {
     "callsUnknown": "not provided",
     "finopsLink": "Review cost per accepted result in FinOps",
     "finopsNote": "A token-cost estimate is not a total cost or a cost per accepted result. Include rejected results, retries and operating costs; compare quality using the same criteria. No usage data is transferred to the separate fictional FinOps example.",
-    "tokenMethod": "The token amount is applied separately to input and output: 1 means one million input plus one million output tokens, not one million combined. Only the five exact models in the selector are calculated. GPT-4 Turbo and Claude 3 Opus appear in the reference table for illustration only; API calls are not priced."
+    "tokenMethod": "The token amount is applied separately to input and output: 1 means one million input plus one million output tokens, not one million combined. Only the five exact models in the selector are calculated. GPT-4 Turbo and Claude 3 Opus appear in the reference table for illustration only; API calls are not priced.",
+    "roundingNote": "Both views add the separately rounded input and output costs (USD cents), then multiply the monthly total by 12 for the annual illustration. For 0.003 million tokens in each direction, the GPT-4o example displays USD 0.01 + 0.04 = 0.05 per month, or USD 0.60 for 12 identical months. For unequal volumes, use a separate scenario; do not add the two calculators’ totals. These are rounded illustrations, not exact billing amounts. No usage data is transferred.",
+    "llmLink": "Explore separate input/output assumptions in the LLM Cost Optimizer"
   },
   "pt-br": {
     "format": "pt-BR",
@@ -234,7 +238,9 @@ const copy = {
     "callsUnknown": "não informadas",
     "finopsLink": "Revisar o custo por resultado aceito no FinOps",
     "finopsNote": "A estimativa de custos de tokens não é um custo total nem um custo por resultado aceito. Inclua resultados rejeitados, novas tentativas e custos operacionais; compare a qualidade com os mesmos critérios. Nenhum dado de consumo é transferido ao exemplo fictício separado do FinOps.",
-    "tokenMethod": "A quantidade de tokens é aplicada separadamente à entrada e à saída: 1 significa um milhão de tokens de entrada mais um milhão de saída, não um milhão no total. Só os cinco modelos exatos do seletor são calculados. GPT-4 Turbo e Claude 3 Opus aparecem na tabela apenas como referência; chamadas de API não são precificadas."
+    "tokenMethod": "A quantidade de tokens é aplicada separadamente à entrada e à saída: 1 significa um milhão de tokens de entrada mais um milhão de saída, não um milhão no total. Só os cinco modelos exatos do seletor são calculados. GPT-4 Turbo e Claude 3 Opus aparecem na tabela apenas como referência; chamadas de API não são precificadas.",
+    "roundingNote": "As duas visualizações somam os custos de entrada e saída arredondados separadamente (centavos de USD) e multiplicam o total mensal por 12 para ilustrar o ano. Com 0,003 milhão de tokens em cada direção, o exemplo GPT-4o exibe USD 0,01 + 0,04 = 0,05 por mês, ou USD 0,60 em 12 meses iguais. Para volumes diferentes, use um cenário separado; não some os totais das duas calculadoras. São exemplos arredondados, não valores exatos de faturamento. Nenhum dado de consumo é transferido.",
+    "llmLink": "Explorar premissas separadas de entrada e saída no LLM Cost Optimizer"
   },
   "es": {
     "format": "es-ES",
@@ -286,7 +292,9 @@ const copy = {
     "callsUnknown": "no indicadas",
     "finopsLink": "Revisar el coste por resultado aceptado en FinOps",
     "finopsNote": "Una estimación del coste de tokens no es el coste total ni el coste por resultado aceptado. Incluye resultados rechazados, reintentos y costes operativos; compara la calidad con los mismos criterios. No se transfieren datos de consumo al ejemplo ficticio independiente de FinOps.",
-    "tokenMethod": "La cantidad de tokens se aplica por separado a la entrada y a la salida: 1 significa un millón de tokens de entrada más un millón de salida, no un millón en total. Solo se calculan los cinco modelos exactos del selector. GPT-4 Turbo y Claude 3 Opus aparecen en la tabla únicamente como referencia; las llamadas a la API no se cobran en la estimación."
+    "tokenMethod": "La cantidad de tokens se aplica por separado a la entrada y a la salida: 1 significa un millón de tokens de entrada más un millón de salida, no un millón en total. Solo se calculan los cinco modelos exactos del selector. GPT-4 Turbo y Claude 3 Opus aparecen en la tabla únicamente como referencia; las llamadas a la API no se cobran en la estimación.",
+    "roundingNote": "Ambas vistas suman los costes de entrada y salida redondeados por separado (centavos de USD) y multiplican el total mensual por 12 para ilustrar el año. Con 0,003 millones de tokens en cada dirección, el ejemplo GPT-4o muestra USD 0,01 + 0,04 = 0,05 al mes, o USD 0,60 en 12 meses idénticos. Para volúmenes distintos, utilice otro escenario; no sume los totales de las dos calculadoras. Son ejemplos redondeados, no importes exactos de facturación. No se transfieren datos de consumo.",
+    "llmLink": "Explorar supuestos separados de entrada y salida en LLM Cost Optimizer"
   },
   "fr": {
     "format": "fr-FR",
@@ -338,7 +346,9 @@ const copy = {
     "callsUnknown": "non indiqués",
     "finopsLink": "Examiner le coût par résultat accepté dans FinOps",
     "finopsNote": "Une estimation du coût des jetons n’est ni le coût total ni le coût par résultat accepté. Incluez les résultats refusés, les nouvelles tentatives et les coûts opérationnels ; comparez la qualité selon les mêmes critères. Aucune donnée de consommation n’est transférée à l’exemple fictif distinct de FinOps.",
-    "tokenMethod": "La quantité de jetons s’applique séparément à l’entrée et à la sortie : 1 signifie un million de jetons d’entrée plus un million de sortie, et non un million au total. Seuls les cinq modèles exacts du sélecteur sont calculés. GPT-4 Turbo et Claude 3 Opus figurent dans le tableau à titre indicatif seulement ; les appels API ne sont pas chiffrés."
+    "tokenMethod": "La quantité de jetons s’applique séparément à l’entrée et à la sortie : 1 signifie un million de jetons d’entrée plus un million de sortie, et non un million au total. Seuls les cinq modèles exacts du sélecteur sont calculés. GPT-4 Turbo et Claude 3 Opus figurent dans le tableau à titre indicatif seulement ; les appels API ne sont pas chiffrés.",
+    "roundingNote": "Les deux vues additionnent les coûts d’entrée et de sortie arrondis séparément (centimes de USD), puis multiplient le total mensuel par 12 pour illustrer l’année. Pour 0,003 million de jetons dans chaque sens, l’exemple GPT-4o affiche USD 0,01 + 0,04 = 0,05 par mois, soit USD 0,60 pour 12 mois identiques. Pour des volumes différents, utilisez un scénario distinct ; n’additionnez pas les totaux des deux calculateurs. Ce sont des exemples arrondis, non des montants de facturation exacts. Aucune donnée d’utilisation n’est transférée.",
+    "llmLink": "Explorer les hypothèses distinctes d’entrée et de sortie dans LLM Cost Optimizer"
   },
   "de": {
     "format": "de-DE",
@@ -390,7 +400,9 @@ const copy = {
     "callsUnknown": "nicht angegeben",
     "finopsLink": "Kosten pro akzeptiertem Ergebnis im FinOps prüfen",
     "finopsNote": "Eine Schätzung der Tokenkosten ist weder ein Gesamtkostenwert noch ein Kostenwert pro akzeptiertem Ergebnis. Berücksichtigen Sie abgelehnte Ergebnisse, Wiederholungsversuche und Betriebskosten; vergleichen Sie die Qualität anhand derselben Kriterien. Es werden keine Nutzungsdaten an das separate fiktive FinOps-Beispiel übertragen.",
-    "tokenMethod": "Die Tokenmenge gilt getrennt für Eingabe und Ausgabe: 1 bedeutet eine Million Eingabetokens plus eine Million Ausgabetokens, nicht eine Million insgesamt. Berechnet werden nur die fünf konkreten Modelle im Auswahlmenü. GPT-4 Turbo und Claude 3 Opus stehen nur zur Orientierung in der Referenztabelle; API-Aufrufe werden nicht bepreist."
+    "tokenMethod": "Die Tokenmenge gilt getrennt für Eingabe und Ausgabe: 1 bedeutet eine Million Eingabetokens plus eine Million Ausgabetokens, nicht eine Million insgesamt. Berechnet werden nur die fünf konkreten Modelle im Auswahlmenü. GPT-4 Turbo und Claude 3 Opus stehen nur zur Orientierung in der Referenztabelle; API-Aufrufe werden nicht bepreist.",
+    "roundingNote": "Beide Ansichten addieren die getrennt gerundeten Eingabe- und Ausgabekosten (US-Cent) und multiplizieren den Monatswert für das Jahresbeispiel mit 12. Bei 0,003 Millionen Tokens je Richtung zeigt das GPT-4o-Beispiel USD 0,01 + 0,04 = 0,05 pro Monat, also USD 0,60 für 12 identische Monate. Verwenden Sie bei unterschiedlichen Mengen ein separates Szenario; addieren Sie die Summen beider Rechner nicht. Dies sind gerundete Beispiele, keine exakten Abrechnungsbeträge. Es werden keine Nutzungsdaten übertragen.",
+    "llmLink": "Getrennte Eingabe- und Ausgabeannahmen im LLM Cost Optimizer erkunden"
   }
 };
 const pricing = {
@@ -463,6 +475,10 @@ const finopsLink = byId('finops-evidence-link');
 finopsLink.href = org + '/zion-ai-finops/' + (locale === 'en' ? '' : t.directory + '/') + '#main';
 finopsLink.setAttribute('lang', t.lang);
 finopsLink.setAttribute('hreflang', t.lang);
+const llmLink = byId('llm-assumptions-link');
+llmLink.href = org + '/llm-cost-optimizer/' + (locale === 'en' ? '' : 'index-' + locale + '.html') + '#cost-comparison';
+llmLink.setAttribute('lang', t.lang);
+llmLink.setAttribute('hreflang', t.lang);
 document.querySelector('[data-home]').href = org + (locale === 'en' ? '/' : '/' + t.directory + '/');
 for (const cell of document.querySelectorAll('[data-usd]')) {
   cell.textContent = usd(Number(cell.dataset.usd));
@@ -528,6 +544,12 @@ function estimatedCheapest() {
   const model = cheapestModel();
   return paragraph(format(t.lowest, { model: model.name, amount: usd(model.input + model.output) }));
 }
+function roundedMonthlyCosts(tokens, model) {
+  const input = Number((tokens * model.input).toFixed(2));
+  const output = Number((tokens * model.output).toFixed(2));
+  const total = Number((input + output).toFixed(2));
+  return { input, output, total };
+}
 function calculate() {
   clearInputError();
   const tokens = monthlyTokens();
@@ -543,9 +565,7 @@ function calculate() {
     return;
   }
   const callsLabel = callsInput.value === '' ? t.callsUnknown : wholeNumber.format(calls);
-  const input = Number((tokens * model.input).toFixed(2));
-  const output = Number((tokens * model.output).toFixed(2));
-  const total = Number((input + output).toFixed(2));
+  const { input, output, total } = roundedMonthlyCosts(tokens, model);
   renderTable([t.model, t.inputCost, t.outputCost, t.monthly],
     [[model.name, usd(input), usd(output), usd(total)]]);
   byId('annualProjection').replaceChildren(
@@ -563,7 +583,7 @@ function compareAll() {
   }
   const rows = Object.values(pricing).map(model => {
     const perMillion = model.input + model.output;
-    const monthly = Number((tokens * perMillion).toFixed(2));
+    const monthly = roundedMonthlyCosts(tokens, model).total;
     return [model.name, usd(model.input), usd(model.output), usd(perMillion), usd(monthly), usd(monthly * 12)];
   });
   renderTable([t.model, t.input, t.output, t.perMillion, t.monthly, t.yearly], rows);
