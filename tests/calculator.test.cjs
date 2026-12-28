@@ -215,3 +215,35 @@ for (const [key, [lang, format, dir, calculate, compare, discovery]] of Object.e
     assert.equal(f.ids.apiCalls.attrs.has('aria-invalid'), false);
   });
 }
+
+const roundingCopy={"en":["Both views add the separately rounded input and output costs (USD cents), then multiply the monthly total by 12 for the annual illustration. For 0.003 million tokens in each direction, the GPT-4o example displays USD 0.01 + 0.04 = 0.05 per month, or USD 0.60 for 12 identical months. For unequal volumes, use a separate scenario; do not add the two calculators’ totals. These are rounded illustrations, not exact billing amounts. No usage data is transferred.","Explore separate input/output assumptions in the LLM Cost Optimizer"],"pt-br":["As duas visualizações somam os custos de entrada e saída arredondados separadamente (centavos de USD) e multiplicam o total mensal por 12 para ilustrar o ano. Com 0,003 milhão de tokens em cada direção, o exemplo GPT-4o exibe USD 0,01 + 0,04 = 0,05 por mês, ou USD 0,60 em 12 meses iguais. Para volumes diferentes, use um cenário separado; não some os totais das duas calculadoras. São exemplos arredondados, não valores exatos de faturamento. Nenhum dado de consumo é transferido.","Explorar premissas separadas de entrada e saída no LLM Cost Optimizer"],"es":["Ambas vistas suman los costes de entrada y salida redondeados por separado (centavos de USD) y multiplican el total mensual por 12 para ilustrar el año. Con 0,003 millones de tokens en cada dirección, el ejemplo GPT-4o muestra USD 0,01 + 0,04 = 0,05 al mes, o USD 0,60 en 12 meses idénticos. Para volúmenes distintos, utilice otro escenario; no sume los totales de las dos calculadoras. Son ejemplos redondeados, no importes exactos de facturación. No se transfieren datos de consumo.","Explorar supuestos separados de entrada y salida en LLM Cost Optimizer"],"fr":["Les deux vues additionnent les coûts d’entrée et de sortie arrondis séparément (centimes de USD), puis multiplient le total mensuel par 12 pour illustrer l’année. Pour 0,003 million de jetons dans chaque sens, l’exemple GPT-4o affiche USD 0,01 + 0,04 = 0,05 par mois, soit USD 0,60 pour 12 mois identiques. Pour des volumes différents, utilisez un scénario distinct ; n’additionnez pas les totaux des deux calculateurs. Ce sont des exemples arrondis, non des montants de facturation exacts. Aucune donnée d’utilisation n’est transférée.","Explorer les hypothèses distinctes d’entrée et de sortie dans LLM Cost Optimizer"],"de":["Beide Ansichten addieren die getrennt gerundeten Eingabe- und Ausgabekosten (US-Cent) und multiplizieren den Monatswert für das Jahresbeispiel mit 12. Bei 0,003 Millionen Tokens je Richtung zeigt das GPT-4o-Beispiel USD 0,01 + 0,04 = 0,05 pro Monat, also USD 0,60 für 12 identische Monate. Verwenden Sie bei unterschiedlichen Mengen ein separates Szenario; addieren Sie die Summen beider Rechner nicht. Dies sind gerundete Beispiele, keine exakten Abrechnungsbeträge. Es werden keine Nutzungsdaten übertragen.","Getrennte Eingabe- und Ausgabeannahmen im LLM Cost Optimizer erkunden"]};
+for(const [key,[lang,locale]] of Object.entries(cases)) {
+  test('consistent cent-rounded monthly and annual comparison: '+lang,()=>{
+    const f=fixture('?lang='+key);
+    const usd=x=>new Intl.NumberFormat(locale,{style:'currency',currency:'USD'}).format(x);
+    const link=f.ids['llm-assumptions-link'];
+    assert.equal(link.href,'https://ziontechgroup.com/llm-cost-optimizer/'+(key==='en'?'':'index-'+key+'.html')+'#cost-comparison');
+    assert.equal(link.attrs.get('lang'),lang);
+    assert.equal(link.attrs.get('hreflang'),lang);
+    assert.equal(f.copy.roundingNote,roundingCopy[key][0]);
+    assert.equal(f.copy.llmLink,roundingCopy[key][1]);
+    assert.match(html,/<a id="llm-assumptions-link"[^>]*aria-describedby="rounding-note"/);
+    f.ids.tokens.value='0.003';
+    f.ids.calculate.activate();
+    assert.deepEqual(row(f.ids.costTable.children[0],0),['GPT-4o',usd(.01),usd(.04),usd(.05)]);
+    assert.ok(f.ids.annualProjection.children[0].textContent.includes(usd(.60)));
+    const inputs=['0','0.001','0.003','0.017','0.025','1','1.25','1000000'];
+    for(const tokens of inputs) {
+      f.ids.tokens.value=tokens;
+      f.ids.compareAll.activate();
+      const all=f.ids.costTable.children[0];
+      for(const [i,model] of Object.keys(exactModelNames).entries()) {
+        f.ids.modelType.value=model;
+        f.ids.calculate.activate();
+        const monthly=row(f.ids.costTable.children[0],0).at(-1);
+        assert.equal(monthly,row(all,i).at(-2));
+        assert.ok(f.ids.annualProjection.children[0].textContent.includes(row(all,i).at(-1)));
+      }
+    }
+  });
+}
