@@ -1,14 +1,16 @@
 # AI Model Cost Calculator
 
-AI model pricing comparator — OpenAI, Claude, Gemini, Llama, Mistral token costs, API pricing, and total cost of ownership calculator
+Browser-local token-cost estimates for five example models using fixed illustrative USD input and output rates. The entered monthly token quantity is used for both input and output; API call count is reference only, not priced. This is not a live quote, an API billing calculator or a total cost of ownership assessment.
 
 - 🌐 Live app: https://ziontechgroup.com/ai-model-cost-calculator/
 - 💼 Plans & pricing: https://ziontechgroup.com/en/plans/
-- 📞 Discovery call: https://ziontechgroup.com/discovery/
+- Free online Discovery: https://ziontechgroup.com/en/discovery/
 - 🧰 All tools: https://ziontechgroup.com/tools/
 
 ---
 🗂️ [Master directory — Zion App Network](https://github.com/Zion-support/zion-app-network) · Live hub: https://ziontechgroup.com/zion-app-network/ · 💼 Plans: https://ziontechgroup.com/en/plans/ · 📞 Discovery call: https://ziontechgroup.com/discovery/ · 🧰 All tools: https://ziontechgroup.com/tools/
+
+**Cost per accepted result (fictional FinOps examples):** [EN](https://ziontechgroup.com/zion-ai-finops/#main) · [PT-BR](https://ziontechgroup.com/zion-ai-finops/pt/#main) · [ES](https://ziontechgroup.com/zion-ai-finops/es/#main) · [FR](https://ziontechgroup.com/zion-ai-finops/fr/#main) · [DE](https://ziontechgroup.com/zion-ai-finops/de/#main). No usage data is transferred. Compare quality, retries and operating costs separately.
 
 **Related apps:**
 - [llm-cost-calculator](https://github.com/Zion-support/llm-cost-calculator) — https://ziontechgroup.com/llm-cost-calculator/
