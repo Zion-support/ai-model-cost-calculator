@@ -53,6 +53,12 @@ class CalculatorBrowserTest(unittest.TestCase):
                 route.fulfill(content_type="text/html; charset=utf-8",
                               body=f'<html lang="{lang}"><h1 id="staffing-example">Staffing example fixture</h1></html>')
                 return
+        for key, (lang, _, directory, _, _) in LOCALES.items():
+            finops_path = "/zion-ai-finops/" + ("" if key == "en" else directory + "/")
+            if route.request.method == "GET" and route.request.post_data is None and url.netloc == "ziontechgroup.com" and url.path == finops_path and not url.query:
+                route.fulfill(content_type="text/html; charset=utf-8",
+                              body=f'<html lang="{lang}"><head><link rel="canonical" href="{ORIGIN + finops_path}"></head><main id="main" tabindex="-1"><h1>FinOps fixture</h1></main></html>')
+                return
         route.abort()
 
     def exercise(self, page, key, locale):
@@ -93,6 +99,32 @@ class CalculatorBrowserTest(unittest.TestCase):
         expect(results).to_be_hidden()
         expect(tokens).to_have_value("1")
         expect(calls).to_have_value("10000")
+        finops = page.locator("#finops-evidence-link")
+        finops_url = ORIGIN + "/zion-ai-finops/" + ("" if key == "en" else directory + "/") + "#main"
+        expect(finops).to_have_attribute("href", finops_url)
+        expect(finops).to_have_attribute("lang", lang)
+        expect(finops).to_have_attribute("hreflang", lang)
+        expect(finops).to_have_attribute("aria-describedby", "finops-note")
+        expect(page.locator("#finops-note")).to_be_visible()
+        calls.press("Tab")
+        expect(act).to_be_focused()
+        page.keyboard.press("Tab")
+        expect(compare_button).to_be_focused()
+        page.keyboard.press("Tab")
+        expect(finops).to_be_focused()
+        self.assertEqual(finops.evaluate("(e) => getComputedStyle(e).outlineStyle"), "solid")
+        page.keyboard.press("Enter")
+        expect(page).to_have_url(finops_url)
+        expect(page.locator("html")).to_have_attribute("lang", lang)
+        expect(page.locator("link[rel=canonical]")).to_have_attribute("href", finops_url.split("#")[0])
+        expect(page.locator("#main")).to_be_focused()
+        page.go_back()
+        expect(page).to_have_url(origin_page)
+        expect(tokens).to_have_value("1")
+        expect(calls).to_have_value("10000")
+        expect(page.locator("#modelType")).to_have_value("gpt")
+        expect(results).to_be_hidden()
+        expect(page.locator("html")).to_have_attribute("lang", lang)
         calls.press("Tab")
         expect(act).to_be_focused()
         page.keyboard.press("Enter")
