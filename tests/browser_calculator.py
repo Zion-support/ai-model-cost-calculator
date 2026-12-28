@@ -59,6 +59,12 @@ class CalculatorBrowserTest(unittest.TestCase):
                 route.fulfill(content_type="text/html; charset=utf-8",
                               body=f'<html lang="{lang}"><head><link rel="canonical" href="{ORIGIN + finops_path}"></head><main id="main" tabindex="-1"><h1>FinOps fixture</h1></main></html>')
                 return
+        for key, (lang, _, _, _, _) in LOCALES.items():
+            llm_path = "/llm-cost-optimizer/" + ("" if key == "en" else f"index-{key}.html")
+            if route.request.method == "GET" and route.request.post_data is None and url.netloc == "ziontechgroup.com" and url.path == llm_path and not url.query:
+                route.fulfill(content_type="text/html; charset=utf-8",
+                              body=f'<html lang="{lang}"><h2 id="cost-comparison" tabindex="-1">LLM fixture</h2></html>')
+                return
         route.abort()
 
     def exercise(self, page, key, locale):
@@ -134,6 +140,21 @@ class CalculatorBrowserTest(unittest.TestCase):
         expect(page.locator("#main")).to_be_focused()
         page.go_back()
         expect(page).to_have_url(origin_page)
+        llm = page.locator("#llm-assumptions-link")
+        llm_url = ORIGIN + "/llm-cost-optimizer/" + ("" if key == "en" else f"index-{key}.html") + "#cost-comparison"
+        expect(llm).to_have_attribute("href", llm_url)
+        expect(llm).to_have_attribute("lang", lang)
+        expect(llm).to_have_attribute("hreflang", lang)
+        expect(llm).to_have_attribute("aria-describedby", "rounding-note")
+        expect(page.locator("#rounding-note")).to_contain_text("GPT-4o")
+        finops.press("Tab")
+        expect(llm).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page).to_have_url(llm_url)
+        expect(page.locator("html")).to_have_attribute("lang", lang)
+        expect(page.locator("#cost-comparison")).to_be_focused()
+        page.go_back()
+        expect(page).to_have_url(origin_page)
         expect(tokens).to_have_value("1")
         expect(calls).to_have_value("10000")
         expect(page.locator("#modelType")).to_have_value("gpt")
@@ -167,6 +188,14 @@ class CalculatorBrowserTest(unittest.TestCase):
         expect(error).to_be_hidden()
         expect(projection).to_contain_text(self.number(page, formatting, 0.005))
 
+        page.locator("#modelType").select_option("gpt")
+        tokens.fill("0.003")
+        act.press("Enter")
+        expect(page.locator("#costTable tbody td")).to_have_text([self.usd(page, formatting, x) for x in (0.01, 0.04, 0.05)])
+        expect(projection).to_contain_text(self.usd(page, formatting, 0.60))
+        compare_button.press("Enter")
+        expect(page.locator("#costTable tbody tr").first.locator("td").last).to_have_text(self.usd(page, formatting, 0.60))
+        expect(page.locator("#costTable tbody tr").first.locator("td").nth(3)).to_have_text(self.usd(page, formatting, 0.05))
         tokens.fill("0")
         calls.fill("0")
         calls.press("Tab")
