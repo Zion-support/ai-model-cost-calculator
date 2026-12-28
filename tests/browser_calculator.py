@@ -99,6 +99,14 @@ class CalculatorBrowserTest(unittest.TestCase):
         expect(results).to_be_hidden()
         expect(tokens).to_have_value("1")
         expect(calls).to_have_value("10000")
+        expected_names = ["GPT-4o", "Claude 3.5 Sonnet", "Gemini 2.5 Pro", "Llama 3.3 70B", "Mistral Large 2"]
+        expect(page.locator("#modelType option")).to_have_text(expected_names)
+        expect(page.locator("#token-method")).to_be_visible()
+        expect(page.locator("#token-method")).to_contain_text("GPT-4 Turbo")
+        expect(page.locator("#token-method")).to_contain_text("Claude 3 Opus")
+        expect(tokens).to_have_attribute("aria-describedby", "token-method")
+        expect(page.locator("#modelType")).to_have_attribute("aria-describedby", "token-method")
+        expect(page.locator(".card table tbody tr")).to_have_count(7)
         finops = page.locator("#finops-evidence-link")
         finops_url = ORIGIN + "/zion-ai-finops/" + ("" if key == "en" else directory + "/") + "#main"
         expect(finops).to_have_attribute("href", finops_url)
@@ -145,6 +153,12 @@ class CalculatorBrowserTest(unittest.TestCase):
         expect(page.locator("#costTable tbody td").last).to_have_text(self.usd(page, formatting, 20))
         expect(projection).to_contain_text("17")
 
+        for model, expected_name, cost in zip(("gpt", "claude", "gemini", "llama", "mistral"),
+                                              expected_names, (20, 18, 11.25, 3.2, 8)):
+            page.locator("#modelType").select_option(model)
+            act.press("Enter")
+            expect(page.locator("#costTable tbody th")).to_have_text(expected_name)
+            expect(page.locator("#costTable tbody td").last).to_have_text(self.usd(page, formatting, cost))
         page.locator("#modelType").select_option("gemini")
         tokens.fill("0.005")
         calls.fill("")
