@@ -114,6 +114,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     <li data-copy="guide">Use the same workload and evaluation criteria for each model.</li>
     <li data-copy="verify">Check current provider rates, usage limits and additional fees before choosing.</li>
   </ul>
+  <p id="finops-note" data-copy="finopsNote">A token-cost estimate is not a total cost or a cost per accepted result. Include rejected results, retries and operating costs; compare quality using the same criteria. No usage data is transferred to the separate fictional FinOps example.</p>
+  <p><a id="finops-evidence-link" href="https://ziontechgroup.com/zion-ai-finops/#main" lang="en" hreflang="en" aria-describedby="finops-note" data-copy="finopsLink">Review cost per accepted result in FinOps</a></p>
 </div>
 </main>
 <footer class="footer">
@@ -176,7 +178,9 @@ const copy = {
     "discoveryPath": "/en/discovery/",
     "invalidTokens": "Enter a nonnegative number of millions of tokens within the calculator’s range.",
     "invalidCalls": "Enter a nonnegative whole number of API calls, or leave it blank.",
-    "callsUnknown": "not provided"
+    "callsUnknown": "not provided",
+    "finopsLink": "Review cost per accepted result in FinOps",
+    "finopsNote": "A token-cost estimate is not a total cost or a cost per accepted result. Include rejected results, retries and operating costs; compare quality using the same criteria. No usage data is transferred to the separate fictional FinOps example."
   },
   "pt-br": {
     "format": "pt-BR",
@@ -225,7 +229,9 @@ const copy = {
     "discoveryPath": "/discovery/",
     "invalidTokens": "Informe um valor não negativo em milhões de tokens, dentro do intervalo da calculadora.",
     "invalidCalls": "Informe um número inteiro não negativo de chamadas de API ou deixe o campo vazio.",
-    "callsUnknown": "não informadas"
+    "callsUnknown": "não informadas",
+    "finopsLink": "Revisar o custo por resultado aceito no FinOps",
+    "finopsNote": "A estimativa de custos de tokens não é um custo total nem um custo por resultado aceito. Inclua resultados rejeitados, novas tentativas e custos operacionais; compare a qualidade com os mesmos critérios. Nenhum dado de consumo é transferido ao exemplo fictício separado do FinOps."
   },
   "es": {
     "format": "es-ES",
@@ -274,7 +280,9 @@ const copy = {
     "discoveryPath": "/es/discovery/",
     "invalidTokens": "Introduzca un valor no negativo en millones de tokens, dentro del rango de la calculadora.",
     "invalidCalls": "Introduzca un número entero no negativo de llamadas a la API o deje el campo en blanco.",
-    "callsUnknown": "no indicadas"
+    "callsUnknown": "no indicadas",
+    "finopsLink": "Revisar el coste por resultado aceptado en FinOps",
+    "finopsNote": "Una estimación del coste de tokens no es el coste total ni el coste por resultado aceptado. Incluye resultados rechazados, reintentos y costes operativos; compara la calidad con los mismos criterios. No se transfieren datos de consumo al ejemplo ficticio independiente de FinOps."
   },
   "fr": {
     "format": "fr-FR",
@@ -323,7 +331,9 @@ const copy = {
     "discoveryPath": "/fr/discovery/",
     "invalidTokens": "Saisissez un nombre positif ou nul de millions de jetons, dans la plage du calculateur.",
     "invalidCalls": "Saisissez un nombre entier positif ou nul d’appels API, ou laissez le champ vide.",
-    "callsUnknown": "non indiqués"
+    "callsUnknown": "non indiqués",
+    "finopsLink": "Examiner le coût par résultat accepté dans FinOps",
+    "finopsNote": "Une estimation du coût des jetons n’est ni le coût total ni le coût par résultat accepté. Incluez les résultats refusés, les nouvelles tentatives et les coûts opérationnels ; comparez la qualité selon les mêmes critères. Aucune donnée de consommation n’est transférée à l’exemple fictif distinct de FinOps."
   },
   "de": {
     "format": "de-DE",
@@ -372,7 +382,9 @@ const copy = {
     "discoveryPath": "/de/discovery/",
     "invalidTokens": "Geben Sie eine nicht negative Anzahl an Millionen Tokens innerhalb des Rechenbereichs ein.",
     "invalidCalls": "Geben Sie eine nicht negative ganze Anzahl von API-Aufrufen ein oder lassen Sie das Feld leer.",
-    "callsUnknown": "nicht angegeben"
+    "callsUnknown": "nicht angegeben",
+    "finopsLink": "Kosten pro akzeptiertem Ergebnis im FinOps prüfen",
+    "finopsNote": "Eine Schätzung der Tokenkosten ist weder ein Gesamtkostenwert noch ein Kostenwert pro akzeptiertem Ergebnis. Berücksichtigen Sie abgelehnte Ergebnisse, Wiederholungsversuche und Betriebskosten; vergleichen Sie die Qualität anhand derselben Kriterien. Es werden keine Nutzungsdaten an das separate fiktive FinOps-Beispiel übertragen."
   }
 };
 const pricing = {
@@ -441,6 +453,10 @@ const staffingLink = document.querySelector('[data-staffing]');
 staffingLink.href = org + '/it-staffing-calculator/' + (locale === 'en' ? '' : 'index-' + locale + '.html');
 staffingLink.setAttribute('lang', t.lang);
 staffingLink.setAttribute('hreflang', t.lang);
+const finopsLink = byId('finops-evidence-link');
+finopsLink.href = org + '/zion-ai-finops/' + (locale === 'en' ? '' : t.directory + '/') + '#main';
+finopsLink.setAttribute('lang', t.lang);
+finopsLink.setAttribute('hreflang', t.lang);
 document.querySelector('[data-home]').href = org + (locale === 'en' ? '/' : '/' + t.directory + '/');
 for (const cell of document.querySelectorAll('[data-usd]')) {
   cell.textContent = usd(Number(cell.dataset.usd));

@@ -73,6 +73,9 @@ function fixture(search) {
   return { document, ids, selectors, groups,
     copy: Object.fromEntries(groups['[data-copy]'].map(n => [n.dataset.copy, n.textContent])) };
 }
+const finopsLabels={"en":"Review cost per accepted result in FinOps","pt-br":"Revisar o custo por resultado aceito no FinOps","es":"Revisar el coste por resultado aceptado en FinOps","fr":"Examiner le coût par résultat accepté dans FinOps","de":"Kosten pro akzeptiertem Ergebnis im FinOps prüfen"};
+const finopsNotes={"en":"A token-cost estimate is not a total cost or a cost per accepted result. Include rejected results, retries and operating costs; compare quality using the same criteria. No usage data is transferred to the separate fictional FinOps example.","pt-br":"A estimativa de custos de tokens não é um custo total nem um custo por resultado aceito. Inclua resultados rejeitados, novas tentativas e custos operacionais; compare a qualidade com os mesmos critérios. Nenhum dado de consumo é transferido ao exemplo fictício separado do FinOps.","es":"Una estimación del coste de tokens no es el coste total ni el coste por resultado aceptado. Incluye resultados rechazados, reintentos y costes operativos; compara la calidad con los mismos criterios. No se transfieren datos de consumo al ejemplo ficticio independiente de FinOps.","fr":"Une estimation du coût des jetons n’est ni le coût total ni le coût par résultat accepté. Incluez les résultats refusés, les nouvelles tentatives et les coûts opérationnels ; comparez la qualité selon les mêmes critères. Aucune donnée de consommation n’est transférée à l’exemple fictif distinct de FinOps.","de":"Eine Schätzung der Tokenkosten ist weder ein Gesamtkostenwert noch ein Kostenwert pro akzeptiertem Ergebnis. Berücksichtigen Sie abgelehnte Ergebnisse, Wiederholungsversuche und Betriebskosten; vergleichen Sie die Qualität anhand derselben Kriterien. Es werden keine Nutzungsdaten an das separate fiktive FinOps-Beispiel übertragen."};
+const finopsURL=key=>'https://ziontechgroup.com/zion-ai-finops/'+(key==='en'?'':cases[key][2]+'/')+'#main';
 const row = (table, pos) => table.children[1].children[pos].children.map(n => n.textContent);
 const headers = table => table.children[0].children[0].children.map(n => n.textContent);
 
@@ -83,10 +86,13 @@ test('English default and unknown locale load the same original entry point', ()
     assert.equal(f.ids.results.hidden, true);
     assert.equal(f.copy.calculate, 'Calculate cost');
     assert.equal(f.selectors['[data-staffing]'].href, 'https://ziontechgroup.com/it-staffing-calculator/');
+    assert.equal(f.ids['finops-evidence-link'].href,finopsURL('en'));
   }
   assert.doesNotMatch(html, /<form\b|<script\s[^>]*src=|Plans from \$99|99\.97%|SOC 2|40-60%/i);
   assert.match(html, /<a href="https:\/\/ziontechgroup\.com\/it-staffing-calculator\/" data-staffing data-copy="staffing" lang="en" hreflang="en">/);
   assert.doesNotMatch(html, /\/apps\/it-staffing-calculator\//);
+  assert.match(html, /<a id="finops-evidence-link" href="https:\/\/ziontechgroup\.com\/zion-ai-finops\/#main" lang="en" hreflang="en" aria-describedby="finops-note" data-copy="finopsLink">/);
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname,'..','README.md'),'utf8'),/API pricing, and total cost of ownership calculator/);
   assert.match(html, /<button id="calculate" type="button"/);
   assert.match(html, /<button id="compareAll" type="button"/);
   for (const id of ['tokens', 'modelType', 'apiCalls']) {
@@ -119,6 +125,13 @@ for (const [key, [lang, format, dir, calculate, compare, discovery]] of Object.e
     assert.equal(staffing.href, 'https://ziontechgroup.com/it-staffing-calculator/' + (key === 'en' ? '' : 'index-' + key + '.html'));
     assert.equal(staffing.attrs.get('lang'), lang);
     assert.equal(staffing.attrs.get('hreflang'), lang);
+    const finops=f.ids['finops-evidence-link'];
+    assert.equal(finops.href,finopsURL(key));
+    assert.equal(finops.attrs.get('lang'),lang);
+    assert.equal(finops.attrs.get('hreflang'),lang);
+    assert.equal(f.copy.finopsLink,finopsLabels[key]);
+    assert.equal(f.copy.finopsNote,finopsNotes[key]);
+    assert.ok(fs.readFileSync(path.join(__dirname,'..','README.md'),'utf8').includes(finopsURL(key)));
     assert.ok(f.groups['[data-copy]'].every(n => typeof n.textContent === 'string' && n.textContent.length));
     assert.equal(f.groups['[data-usd]'][0].textContent, formatUsd(5));
 
