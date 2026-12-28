@@ -111,6 +111,12 @@ class CalculatorBrowserTest(unittest.TestCase):
         page.keyboard.press("Tab")
         expect(compare_button).to_be_focused()
         page.keyboard.press("Tab")
+        # Chromium gives a horizontally scrollable reference table its own native
+        # keyboard stop on narrow screens. Preserve that accessibility behavior.
+        reference_scroll = page.locator(".card .table-scroll:focus")
+        if reference_scroll.count():
+            self.assertTrue(reference_scroll.evaluate("(e) => e.scrollWidth > e.clientWidth"))
+            page.keyboard.press("Tab")
         expect(finops).to_be_focused()
         self.assertEqual(finops.evaluate("(e) => getComputedStyle(e).outlineStyle"), "solid")
         page.keyboard.press("Enter")
